@@ -1,0 +1,22 @@
+{
+  "_description": "Configuration for single protein sequence mRNA optimization",
+  "_source": "Extracted from examples/use_case_1_single_optimization.py",
+
+  "repo_path": "repo/LinearDesign",
+  "binary_command": "python2",
+  "script_name": "lineardesign",
+  "verbose": false,
+  "validate_sequences": true,
+
+  "sequence_validation": {
+    "valid_amino_acids": "ACDEFGHIKLMNPQRSTVWY*",
+    "max_length": 10000,
+    "min_length": 1
+  },
+
+  "output": {
+    "include_runtime": true,
+    "format_results": true,
+    "save_intermediate": false
+  }
+}

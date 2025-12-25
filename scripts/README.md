@@ -1,0 +1,173 @@
+# MCP Scripts
+
+Clean, self-contained scripts extracted from use cases for MCP tool wrapping.
+
+## Design Principles
+
+1. **Minimal Dependencies**: Only essential packages imported (standard library only)
+2. **Self-Contained**: Functions inlined where possible, shared utilities in `lib/`
+3. **Configurable**: Parameters in config files, not hardcoded
+4. **MCP-Ready**: Each script has a main function ready for MCP wrapping
+
+## Scripts
+
+| Script | Description | Repo Dependent | Config |
+|--------|-------------|----------------|--------|
+| `single_optimization.py` | Single protein mRNA optimization | Yes (binary) | `configs/single_optimization_config.json` |
+| `lambda_optimization.py` | Multi-sequence lambda parameter tuning | Yes (binary) | `configs/lambda_optimization_config.json` |
+| `codon_usage_optimization.py` | Organism-specific codon optimization | Yes (binary + tables) | `configs/codon_usage_optimization_config.json` |
+| `batch_processing.py` | High-throughput batch processing | Yes (binary) | `configs/batch_processing_config.json` |
+
+## Usage
+
+```bash
+# Activate environment (prefer mamba over conda)
+mamba activate ./env  # or: conda activate ./env
+
+# Single sequence optimization
+python scripts/single_optimization.py --protein MNDTEAI --output results/output.txt
+
+# Lambda parameter tuning
+python scripts/lambda_optimization.py --sequences MNDTEAI,MLDQVNKLKYPEVSLT --lambda 3.0 --output results/lambda.csv
+
+# Organism-specific optimization
+python scripts/codon_usage_optimization.py --protein MNDTEAI --organism yeast --output results/yeast.txt
+
+# Batch processing
+python scripts/batch_processing.py --input examples/data/test_sequences.fasta --format csv --output results/batch.csv
+
+# With custom config
+python scripts/single_optimization.py --input FILE --output FILE --config configs/custom.json
+```
+
+## Shared Library
+
+Common functions are in `scripts/lib/`:
+- `io.py`: File loading/saving (FASTA, JSON)
+- `utils.py`: Validation, metrics, timing utilities
+
+## For MCP Wrapping (Step 6)
+
+Each script exports a main function that can be wrapped:
+
+```python
+from scripts.single_optimization import run_single_optimization
+from scripts.lambda_optimization import run_lambda_optimization
+from scripts.codon_usage_optimization import run_codon_usage_optimization
+from scripts.batch_processing import run_batch_processing
+
+# In MCP tool:
+@mcp.tool()
+def optimize_single_protein(input_data: str, output_file: str = None, **kwargs):
+    return run_single_optimization(input_data, output_file, **kwargs)
+
+@mcp.tool()
+def optimize_lambda_tuning(input_data: str, lambda_value: float = None, lambda_range: list = None, **kwargs):
+    return run_lambda_optimization(input_data, lambda_value=lambda_value, lambda_range=lambda_range, **kwargs)
+
+@mcp.tool()
+def optimize_codon_usage(input_data: str, organism: str = "human", compare_organisms: bool = False, **kwargs):
+    return run_codon_usage_optimization(input_data, organism=organism, compare_organisms=compare_organisms, **kwargs)
+
+@mcp.tool()
+def batch_process_sequences(input_data: str, format: str = "csv", batch_size: int = 100, **kwargs):
+    return run_batch_processing(input_data, format=format, batch_size=batch_size, **kwargs)
+```
+
+## Function Signatures
+
+### run_single_optimization()
+```python
+def run_single_optimization(
+    input_data: Union[str, Path],
+    output_file: Optional[Union[str, Path]] = None,
+    config: Optional[Dict[str, Any]] = None,
+    **kwargs  # protein, verbose, repo_path
+) -> Dict[str, Any]
+```
+
+### run_lambda_optimization()
+```python
+def run_lambda_optimization(
+    input_data: Union[str, Path, List[str]],
+    output_file: Optional[Union[str, Path]] = None,
+    config: Optional[Dict[str, Any]] = None,
+    **kwargs  # sequences, lambda_value, lambda_range, repo_path
+) -> Dict[str, Any]
+```
+
+### run_codon_usage_optimization()
+```python
+def run_codon_usage_optimization(
+    input_data: Union[str, Path, List[str]],
+    output_file: Optional[Union[str, Path]] = None,
+    config: Optional[Dict[str, Any]] = None,
+    **kwargs  # protein, organism, codon_table, compare_organisms
+) -> Dict[str, Any]
+```
+
+### run_batch_processing()
+```python
+def run_batch_processing(
+    input_data: Union[str, Path, List[str]],
+    output_file: Optional[Union[str, Path]] = None,
+    config: Optional[Dict[str, Any]] = None,
+    **kwargs  # lambda_value, format, batch_size, verbose
+) -> Dict[str, Any]
+```
+
+## Return Format
+
+All functions return a consistent dictionary:
+
+```python
+{
+    "result": Dict[str, Any],           # Main computation result
+    "results": List[Dict[str, Any]],    # For multiple results
+    "formatted_output": str,            # Human-readable output
+    "output_file": str,                 # Path to saved file (if any)
+    "output_files": Dict[str, str],     # Multiple output files (batch processing)
+    "metadata": {
+        "input_sequences": List[str],    # Input data used
+        "config": Dict[str, Any],        # Configuration used
+        "total_time": float,             # Execution time
+        # ... other metadata
+    }
+}
+```
+
+## Dependencies
+
+All scripts use only standard library imports:
+- `argparse` - Command line parsing
+- `subprocess` - LinearDesign binary execution
+- `sys`, `os` - System utilities
+- `csv`, `json` - Data formats
+- `pathlib` - Path handling
+- `time`, `datetime` - Timing
+- `typing` - Type hints
+- `statistics` - Statistical calculations (batch processing)
+
+## Repo Dependencies
+
+All scripts depend on the LinearDesign binary:
+- **Path**: `repo/LinearDesign/`
+- **Binary**: `repo/LinearDesign/bin/LinearDesign_2D`
+- **Wrapper**: `repo/LinearDesign/lineardesign` (Python 2.7 script)
+- **Codon Tables**: `examples/data/codon_usage_freq_table_*.csv`
+
+The binary is called via subprocess to the Python 2.7 wrapper script.
+
+## Testing
+
+All scripts have been tested with the example data:
+
+```bash
+# Test commands (all working)
+mamba run -p ./env python scripts/single_optimization.py --protein MNDTEAI --verbose
+mamba run -p ./env python scripts/lambda_optimization.py --sequences MNDTEAI,MLDQVNKLKYPEVSLT --lambda 3.0
+mamba run -p ./env python scripts/codon_usage_optimization.py --protein MNDTEAI --organism yeast
+mamba run -p ./env python scripts/batch_processing.py --input examples/data/test_sequences.fasta --format csv
+```
+
+All tests pass and produce expected outputs.

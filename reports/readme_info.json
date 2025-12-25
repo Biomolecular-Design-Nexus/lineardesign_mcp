@@ -1,0 +1,130 @@
+{
+  "project_name": "LinearDesign MCP",
+  "description": "Model Context Protocol server for mRNA optimization using LinearDesign algorithm. Provides both synchronous (fast) and asynchronous (background) APIs for protein-to-mRNA optimization with codon usage and RNA structure constraints.",
+  "tools": [
+    {
+      "name": "optimize_single_sequence",
+      "type": "sync",
+      "description": "Single protein mRNA optimization",
+      "example_prompt": "Use optimize_single_sequence with protein 'MNDTEAI' and verbose true"
+    },
+    {
+      "name": "optimize_lambda_tuning",
+      "type": "sync",
+      "description": "Lambda parameter tuning for MFE vs CAI balance",
+      "example_prompt": "Use optimize_lambda_tuning with sequences 'MNDTEAI,MLDQVNKLKYPEVSLT' and lambda_value 3.0"
+    },
+    {
+      "name": "optimize_codon_usage",
+      "type": "sync",
+      "description": "Organism-specific codon optimization",
+      "example_prompt": "Use optimize_codon_usage with protein 'MNDTEAI', organism 'yeast', and verbose true"
+    },
+    {
+      "name": "batch_process_small",
+      "type": "sync",
+      "description": "Small batch processing (<100 sequences)",
+      "example_prompt": "Process @examples/data/small_proteins.fasta using batch_process_small with output_format 'json'"
+    },
+    {
+      "name": "submit_lambda_optimization",
+      "type": "submit",
+      "description": "Extensive lambda parameter sweeps",
+      "example_prompt": "Submit a lambda optimization job for @examples/data/test_sequences.fasta with lambda_range [0, 5, 1]"
+    },
+    {
+      "name": "submit_codon_optimization",
+      "type": "submit",
+      "description": "Multi-organism codon optimization",
+      "example_prompt": "Use submit_codon_optimization with input_data '@examples/data/multiple_proteins.fasta' and organisms ['human', 'yeast', 'ecoli']"
+    },
+    {
+      "name": "submit_batch_processing",
+      "type": "submit",
+      "description": "Large dataset processing (>100 sequences)",
+      "example_prompt": "Use submit_batch_processing with input_data '@examples/data/multiple_proteins.fasta' and output_format 'all'"
+    },
+    {
+      "name": "submit_comprehensive_analysis",
+      "type": "submit",
+      "description": "Complete analysis pipeline",
+      "example_prompt": "Use submit_comprehensive_analysis with input_data '@examples/data/test_sequences.fasta'"
+    }
+  ],
+  "scripts": [
+    {
+      "name": "single_optimization.py",
+      "description": "Single protein sequence mRNA optimization",
+      "example_command": "python scripts/single_optimization.py --protein MNDTEAI --verbose"
+    },
+    {
+      "name": "lambda_optimization.py",
+      "description": "Multiple sequence optimization with lambda parameter tuning",
+      "example_command": "python scripts/lambda_optimization.py --sequences MNDTEAI,MLDQVNKLKYPEVSLT --lambda 3.0"
+    },
+    {
+      "name": "codon_usage_optimization.py",
+      "description": "Organism-specific codon usage optimization",
+      "example_command": "python scripts/codon_usage_optimization.py --protein MNDTEAI --organism yeast"
+    },
+    {
+      "name": "batch_processing.py",
+      "description": "High-throughput batch processing with detailed analysis",
+      "example_command": "python scripts/batch_processing.py --input examples/data/small_proteins.fasta --format json"
+    }
+  ],
+  "demo_data": [
+    {
+      "file": "single_protein.txt",
+      "description": "Single test protein (MNDTEAI)",
+      "used_by": ["optimize_single_sequence", "single_optimization.py"]
+    },
+    {
+      "file": "small_proteins.fasta",
+      "description": "Small FASTA with 2 proteins",
+      "used_by": ["batch_process_small", "batch_processing.py"]
+    },
+    {
+      "file": "test_sequences.fasta",
+      "description": "Test sequences (MPNTLACP, MLDQVNKLKYPEVSLT)",
+      "used_by": ["lambda_optimization", "submit_comprehensive_analysis"]
+    },
+    {
+      "file": "multiple_proteins.fasta",
+      "description": "Multiple proteins including SARS-CoV-2 spike fragment",
+      "used_by": ["submit_batch_processing", "large batch processing"]
+    },
+    {
+      "file": "codon_usage_freq_table_human.csv",
+      "description": "Human codon usage frequencies",
+      "used_by": ["codon_usage_optimization", "organism-specific tools"]
+    },
+    {
+      "file": "codon_usage_freq_table_yeast.csv",
+      "description": "Yeast codon usage frequencies",
+      "used_by": ["codon_usage_optimization", "organism-specific tools"]
+    }
+  ],
+  "configs": [
+    {
+      "file": "single_optimization_config.json",
+      "description": "Single sequence optimization parameters",
+      "parameters": {"lineardesign_binary": "path", "validation": "rules", "output": "formats"}
+    },
+    {
+      "file": "lambda_optimization_config.json",
+      "description": "Lambda tuning optimization parameters",
+      "parameters": {"lambda_range": "values", "comparison": "settings", "export": "formats"}
+    },
+    {
+      "file": "codon_usage_optimization_config.json",
+      "description": "Organism/codon table settings",
+      "parameters": {"organisms": "list", "codon_tables": "paths", "comparison": "settings"}
+    },
+    {
+      "file": "batch_processing_config.json",
+      "description": "Batch processing parameters",
+      "parameters": {"batch_size": "number", "formats": "list", "performance": "settings"}
+    }
+  ]
+}

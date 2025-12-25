@@ -1,0 +1,49 @@
+{
+  "_description": "Configuration for high-throughput batch processing",
+  "_source": "Extracted from examples/use_case_4_batch_processing.py",
+
+  "repo_path": "repo/LinearDesign",
+  "binary_command": "python2",
+  "script_name": "lineardesign",
+  "lambda_value": 0.0,
+  "validate_sequences": true,
+  "verbose": true,
+
+  "batch_processing": {
+    "batch_size": 100,
+    "max_sequences": 10000,
+    "progress_reporting": true,
+    "error_handling": "continue"
+  },
+
+  "sequence_validation": {
+    "valid_amino_acids": "ACDEFGHIKLMNPQRSTVWY*",
+    "max_length_per_sequence": 5000,
+    "skip_invalid": true
+  },
+
+  "analysis": {
+    "calculate_statistics": true,
+    "enhanced_metrics": true,
+    "structure_analysis": true,
+    "performance_tracking": true
+  },
+
+  "output": {
+    "supported_formats": ["csv", "json", "text"],
+    "default_format": "csv",
+    "include_statistics": true,
+    "detailed_csv_fields": [
+      "sequence_id", "input_protein", "input_length", "lambda",
+      "mrna_sequence", "mrna_length", "mrna_structure",
+      "folding_free_energy", "cai", "base_pairs", "paired_ratio",
+      "unpaired_ratio", "structure_complexity", "individual_runtime", "timestamp"
+    ]
+  },
+
+  "performance": {
+    "enable_timing": true,
+    "memory_monitoring": false,
+    "parallel_processing": false
+  }
+}

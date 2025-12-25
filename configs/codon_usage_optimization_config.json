@@ -1,0 +1,37 @@
+{
+  "_description": "Configuration for organism-specific codon usage optimization",
+  "_source": "Extracted from examples/use_case_3_codon_usage_optimization.py",
+
+  "repo_path": "repo/LinearDesign",
+  "binary_command": "python2",
+  "script_name": "lineardesign",
+  "lambda_value": 0.0,
+  "validate_sequences": true,
+
+  "organisms": {
+    "supported": ["human", "yeast", "ecoli"],
+    "default": "human",
+    "codon_table_map": {
+      "human": "examples/data/codon_usage_freq_table_human.csv",
+      "yeast": "examples/data/codon_usage_freq_table_yeast.csv"
+    }
+  },
+
+  "sequence_validation": {
+    "valid_amino_acids": "ACDEFGHIKLMNPQRSTVWY*",
+    "max_sequences": 1000,
+    "max_length_per_sequence": 5000
+  },
+
+  "comparison": {
+    "default_organisms": ["human", "yeast"],
+    "show_best_organism": true,
+    "metrics": ["cai", "mfe"]
+  },
+
+  "output": {
+    "show_organism_comparison": true,
+    "include_codon_table_info": false,
+    "format_detailed_results": true
+  }
+}

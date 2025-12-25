@@ -1,0 +1,48 @@
+{
+  "_description": "Default configuration for all LinearDesign MCP scripts",
+  "_source": "Common defaults extracted from all use cases",
+
+  "lineardesign": {
+    "repo_path": "repo/LinearDesign",
+    "binary_command": "python2",
+    "script_name": "lineardesign",
+    "timeout_seconds": 300
+  },
+
+  "parameters": {
+    "default_lambda": 0.0,
+    "lambda_range": {
+      "min": 0.0,
+      "max": 10.0,
+      "recommended_step": 1.0
+    }
+  },
+
+  "sequence_validation": {
+    "enabled": true,
+    "valid_amino_acids": "ACDEFGHIKLMNPQRSTVWY*",
+    "max_sequence_length": 10000,
+    "min_sequence_length": 1,
+    "max_sequences_per_batch": 1000
+  },
+
+  "performance": {
+    "batch_size": 100,
+    "enable_progress_reporting": true,
+    "enable_timing": true,
+    "memory_limit_mb": 2048
+  },
+
+  "output": {
+    "default_format": "text",
+    "include_metadata": true,
+    "precision_decimals": 3,
+    "timestamp_format": "ISO"
+  },
+
+  "error_handling": {
+    "continue_on_error": true,
+    "log_errors": true,
+    "max_retries": 3
+  }
+}

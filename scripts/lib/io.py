@@ -1,0 +1,94 @@
+"""Shared I/O functions for MCP scripts.
+
+These are extracted and simplified from repo code to minimize dependencies.
+"""
+from pathlib import Path
+from typing import Union, Any, List, Tuple
+import json
+
+def load_json(file_path: Union[str, Path]) -> dict:
+    """Load JSON file."""
+    with open(file_path) as f:
+        return json.load(f)
+
+def save_json(data: dict, file_path: Union[str, Path]) -> None:
+    """Save data to JSON file."""
+    file_path = Path(file_path)
+    file_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(file_path, 'w') as f:
+        json.dump(data, f, indent=2)
+
+def read_fasta_file(filename: Union[str, Path]) -> List[str]:
+    """
+    Read protein sequences from FASTA file.
+    Returns list of sequences only (no IDs).
+    """
+    sequences = []
+    current_seq = ""
+
+    with open(filename, 'r') as f:
+        for line in f:
+            line = line.strip()
+            if line.startswith('>'):
+                if current_seq:
+                    sequences.append(current_seq)
+                    current_seq = ""
+            else:
+                current_seq += line
+
+    if current_seq:
+        sequences.append(current_seq)
+
+    return sequences
+
+def read_fasta_with_ids(filename: Union[str, Path]) -> List[Tuple[str, str]]:
+    """
+    Read protein sequences from FASTA file with IDs.
+    Returns list of (seq_id, sequence) tuples.
+    """
+    sequences = []
+    current_seq = ""
+    current_id = ""
+
+    with open(filename, 'r') as f:
+        for line in f:
+            line = line.strip()
+            if line.startswith('>'):
+                if current_seq and current_id:
+                    sequences.append((current_id, current_seq))
+                current_id = line[1:].split()[0]  # Get first word after >
+                current_seq = ""
+            else:
+                current_seq += line
+
+    if current_seq and current_id:
+        sequences.append((current_id, current_seq))
+
+    return sequences
+
+def write_fasta_file(sequences: List[Union[str, Tuple[str, str]]], filename: Union[str, Path]) -> None:
+    """
+    Write sequences to FASTA file.
+
+    Args:
+        sequences: List of sequences or (id, sequence) tuples
+        filename: Output file path
+    """
+    file_path = Path(filename)
+    file_path.parent.mkdir(parents=True, exist_ok=True)
+
+    with open(file_path, 'w') as f:
+        for i, item in enumerate(sequences):
+            if isinstance(item, tuple):
+                seq_id, seq = item
+            else:
+                seq_id = f"seq{i+1}"
+                seq = item
+
+            f.write(f">{seq_id}\n{seq}\n")
+
+def ensure_output_dir(file_path: Union[str, Path]) -> Path:
+    """Ensure output directory exists and return Path object."""
+    file_path = Path(file_path)
+    file_path.parent.mkdir(parents=True, exist_ok=True)
+    return file_path

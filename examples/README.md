@@ -1,0 +1,110 @@
+# LinearDesign MCP Examples
+
+This directory contains example scripts and data for using the LinearDesign MCP tool.
+
+## Use Case Scripts
+
+### UC-001: Single Protein Sequence Optimization
+**Script**: `use_case_1_single_optimization.py`
+**Description**: Basic mRNA design optimization for single protein sequences
+**Priority**: High
+
+**Example Usage:**
+```bash
+python examples/use_case_1_single_optimization.py --protein MNDTEAI
+python examples/use_case_1_single_optimization.py --input examples/data/single_protein.txt --verbose
+```
+
+### UC-002: Lambda Optimization for Multiple Sequences
+**Script**: `use_case_2_lambda_optimization.py`
+**Description**: Multi-sequence optimization with lambda tuning to balance stability vs. codon optimization
+**Priority**: High
+
+**Example Usage:**
+```bash
+python examples/use_case_2_lambda_optimization.py --input examples/data/test_sequences.fasta --lambda 3
+python examples/use_case_2_lambda_optimization.py --sequences MNDTEAI,MLDQVNKLKYPEVSLT --lambda-range 0 5 1
+```
+
+### UC-003: Custom Codon Usage Optimization
+**Script**: `use_case_3_codon_usage_optimization.py`
+**Description**: Organism-specific optimization using custom codon usage tables
+**Priority**: High
+
+**Example Usage:**
+```bash
+python examples/use_case_3_codon_usage_optimization.py --protein MNDTEAI --organism yeast
+python examples/use_case_3_codon_usage_optimization.py --input examples/data/multiple_proteins.fasta --compare-organisms
+```
+
+### UC-004: Batch Processing with Detailed Analysis
+**Script**: `use_case_4_batch_processing.py`
+**Description**: Production-level batch processing with comprehensive analysis and multiple output formats
+**Priority**: Medium
+
+**Example Usage:**
+```bash
+python examples/use_case_4_batch_processing.py --input examples/data/multiple_proteins.fasta --output results.csv
+python examples/use_case_4_batch_processing.py --input examples/data/multiple_proteins.fasta --format json --batch-size 10
+```
+
+## Example Data
+
+### Core Data Files
+- `test_sequences.fasta`: Test protein sequences from LinearDesign repository
+- `single_protein.txt`: Single protein sequence for basic testing
+- `multiple_proteins.fasta`: Multiple protein sequences including SARS-CoV-2 spike protein fragment
+
+### Codon Usage Tables
+- `codon_usage_freq_table_human.csv`: Human codon usage frequencies
+- `codon_usage_freq_table_yeast.csv`: Yeast codon usage frequencies
+- `coding_wheel.txt`: Genetic code mapping
+
+## Key Features by Use Case
+
+| Use Case | Single Seq | Multi Seq | Lambda Tuning | Custom Codon | Batch Processing | Output Formats |
+|----------|-----------|-----------|---------------|--------------|------------------|----------------|
+| UC-001   | ✅         | ❌         | ❌             | ❌            | ❌                | Text           |
+| UC-002   | ✅         | ✅         | ✅             | ❌            | ✅                | Text, CSV      |
+| UC-003   | ✅         | ✅         | ✅             | ✅            | ✅                | Text, CSV      |
+| UC-004   | ❌         | ✅         | ✅             | ❌            | ✅                | CSV, JSON, FASTA |
+
+## Parameters Explained
+
+### Lambda (λ)
+- **Range**: 0.0 to 10.0+
+- **Purpose**: Balances MFE (stability) vs CAI (codon optimization)
+- **Low λ (0-1)**: Focus on codon optimization (higher CAI)
+- **High λ (3-5)**: Focus on RNA stability (lower MFE)
+
+### Codon Adaptation Index (CAI)
+- **Range**: 0.0 to 1.0
+- **Higher values**: Better codon optimization for host organism
+- **Organism-specific**: Based on codon usage frequency tables
+
+### Minimum Free Energy (MFE)
+- **Units**: kcal/mol
+- **Lower values**: More stable RNA secondary structure
+- **Typical range**: -50 to 0 kcal/mol for mRNA sequences
+
+## Quick Start
+
+1. **Basic optimization**:
+   ```bash
+   python examples/use_case_1_single_optimization.py --protein MNDTEAI
+   ```
+
+2. **Compare stability vs codon optimization**:
+   ```bash
+   python examples/use_case_2_lambda_optimization.py --protein MNDTEAI --lambda-range 0 3 0.5
+   ```
+
+3. **Organism-specific optimization**:
+   ```bash
+   python examples/use_case_3_codon_usage_optimization.py --protein MNDTEAI --organism yeast
+   ```
+
+4. **Batch processing**:
+   ```bash
+   python examples/use_case_4_batch_processing.py --input examples/data/multiple_proteins.fasta --output results.csv
+   ```
