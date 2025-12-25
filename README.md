@@ -1,0 +1,520 @@
+# LinearDesign MCP Server
+
+🧬 **Model Context Protocol server for mRNA optimization using LinearDesign algorithm**
+
+Provides both synchronous (fast) and asynchronous (background) APIs for protein-to-mRNA optimization with codon usage and RNA structure constraints.
+
+## Table of Contents
+- [Features](#features)
+- [Quick Start](#quick-start)
+- [Usage](#usage)
+- [Available Tools](#available-tools)
+- [Workflow Examples](#workflow-examples)
+- [Supported Organisms](#supported-organisms)
+- [Performance Guidelines](#performance-guidelines)
+- [Error Handling](#error-handling)
+- [Development](#development)
+- [Troubleshooting](#troubleshooting)
+- [Algorithm Details](#algorithm-details)
+
+## Features
+
+✨ **Dual API Design**
+- **Sync Tools**: Fast operations (<30s) with immediate results
+- **Submit Tools**: Background jobs for large datasets with progress tracking
+
+🔬 **Optimization Capabilities**
+- Single sequence optimization (~0.003s per sequence)
+- Lambda parameter tuning for MFE vs CAI balance
+- Multi-organism codon optimization (human, yeast, E.coli, mouse)
+- High-throughput batch processing (21+ sequences/second)
+
+📊 **Job Management**
+- Real-time progress tracking with job IDs
+- Persistent job state and log streaming
+- Comprehensive error handling and recovery
+
+## Quick Start
+
+### Prerequisites
+- **Mamba/Conda**: Package management (mamba preferred)
+- **Python 3.10**: Main runtime environment
+- **LinearDesign Binary**: Core optimization algorithm (C++)
+
+### Installation
+
+**Step 1: Environment Setup**
+```bash
+# Navigate to the MCP directory
+cd /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/lineardesign_mcp
+
+# Activate the environment (mamba preferred)
+mamba activate ./env  # or: conda activate ./env
+
+# Dependencies are pre-installed:
+# - fastmcp, loguru (MCP server dependencies)
+# - All LinearDesign scripts and configs ready
+```
+
+**Step 2: Start MCP Server**
+```bash
+# Development mode with hot reload
+fastmcp dev src/server.py
+
+# Production mode
+python src/server.py
+
+# Test with MCP inspector
+npx @anthropic/mcp-inspector src/server.py
+```
+
+## Usage
+
+### With Claude Desktop
+
+Add to your Claude Desktop configuration:
+```json
+{
+  "mcpServers": {
+    "LinearDesign": {
+      "command": "mamba",
+      "args": ["run", "-p", "./env", "python", "src/server.py"]
+    }
+  }
+}
+```
+
+### With Claude Code
+
+**Installation**
+```bash
+# Navigate to the MCP directory
+cd /path/to/lineardesign_mcp
+
+# Register with Claude Code (replace with your actual paths)
+claude mcp add LinearDesign -- /path/to/env/bin/python /path/to/lineardesign_mcp/src/server.py
+
+# Example with specific paths:
+claude mcp add LinearDesign -- /home/user/miniforge3/envs/nucleic-mcp/bin/python /home/user/lineardesign_mcp/src/server.py
+
+# Verify installation
+claude mcp list
+# Should show: LinearDesign: ... - ✓ Connected
+
+# Remove if needed
+claude mcp remove LinearDesign
+```
+
+**Testing**
+```bash
+# Start Claude Code
+claude
+
+# Test basic functionality with these prompts:
+```
+
+**Example Test Prompts:**
+```
+# List available tools
+"What LinearDesign tools do you have access to?"
+
+# Quick optimization
+"Use optimize_single_sequence with protein='MNDTEAI' and verbose=true"
+
+# Get example data
+"Show me what example datasets are available using get_example_data"
+
+# Small batch processing
+"Process @examples/data/small_proteins.fasta using batch_process_small with output_format='json'"
+
+# Submit a background job
+"Submit a lambda optimization job for @examples/data/small_proteins.fasta with lambda_range=[0, 3, 1]"
+
+# Check job status (replace job_id with actual ID)
+"Check the status of job abc12345"
+```
+
+**Using @ References in Claude Code:**
+
+Claude Code allows you to reference files and directories using `@` syntax:
+
+| Reference | Description |
+|-----------|-------------|
+| `@examples/data/single_protein.txt` | Reference a specific input file |
+| `@examples/data/small_proteins.fasta` | Reference a FASTA file |
+| `@configs/single_optimization_config.json` | Reference a config file |
+| `@results/` | Reference output directory |
+
+## Available Tools
+
+### 🚀 Quick Operations (Sync API)
+Perfect for interactive use and immediate results:
+
+| Tool | Description | Runtime | Best For |
+|------|-------------|---------|----------|
+| `optimize_single_sequence` | Single protein optimization | ~0.003s | Interactive optimization |
+| `optimize_lambda_tuning` | Lambda parameter tuning | ~0.045s/λ | Parameter exploration |
+| `optimize_codon_usage` | Organism-specific optimization | ~0.05s/org | Species comparison |
+| `batch_process_small` | Small batch processing | ~0.046s/seq | <100 sequences |
+
+### ⏱️ Background Jobs (Submit API)
+For large datasets and comprehensive analysis:
+
+| Tool | Description | Use Cases |
+|------|-------------|-----------|
+| `submit_lambda_optimization` | Extensive lambda sweeps | >5 λ values, >10 sequences |
+| `submit_codon_optimization` | Multi-organism comparison | >3 organisms, >20 sequences |
+| `submit_batch_processing` | Large dataset processing | >100 sequences |
+| `submit_comprehensive_analysis` | Complete analysis pipeline | Research workflows |
+
+### 🔧 Job Management
+Track and manage background operations:
+
+| Tool | Description |
+|------|-------------|
+| `get_job_status` | Check job progress and status |
+| `get_job_result` | Retrieve completed job results |
+| `get_job_log` | View execution logs |
+| `cancel_job` | Cancel running jobs |
+| `list_jobs` | List all jobs with filtering |
+
+### 🛠️ Utilities
+Helper tools for validation and discovery:
+
+| Tool | Description |
+|------|-------------|
+| `validate_protein_sequence` | Validate protein sequence format |
+| `get_supported_organisms` | List available organisms for codon optimization |
+| `get_example_data` | Show example datasets for testing |
+
+## Workflow Examples
+
+### 1. Quick Single Optimization
+```
+Use optimize_single_sequence with protein "MNDTEAI" and verbose true
+```
+**Returns**: Immediate mRNA optimization results
+```json
+{
+  "result": {
+    "mRNA": "AUGAACGAUACGGAGGCGAUC",
+    "MFE": -1.1,
+    "CAI": 0.695
+  }
+}
+```
+
+### 2. Parameter Exploration
+```
+Use optimize_lambda_tuning with sequences "MNDTEAI,MLDQVNKLKYPEVSLT" and lambda_value 3.0
+```
+**Returns**: Comparative analysis showing MFE vs CAI trade-offs
+
+### 3. Multi-Organism Comparison
+```
+Use optimize_codon_usage with protein "MNDTEAI", organism "yeast", and compare_organisms true
+```
+**Returns**: Optimization results across multiple organisms
+
+### 4. Large-Scale Analysis (Background)
+```bash
+# 1. Submit analysis
+Use submit_comprehensive_analysis with input_data "@examples/data/test_sequences.fasta"
+→ Returns: {"job_id": "abc123", "status": "submitted"}
+
+# 2. Monitor progress
+Use get_job_status with job_id "abc123"
+→ Returns: {"status": "running", "progress": 45}
+
+# 3. Check logs
+Use get_job_log with job_id "abc123" and tail 20
+→ Returns: Recent execution logs
+
+# 4. Get results (when completed)
+Use get_job_result with job_id "abc123"
+→ Returns: Complete analysis with all optimization strategies
+```
+
+### 5. Batch Processing Workflow
+```bash
+# Small batch (immediate)
+Use batch_process_small with input_data "@examples/data/small_proteins.fasta" and output_format "csv"
+
+# Large batch (background)
+Use submit_batch_processing with input_data "@examples/data/multiple_proteins.fasta" and output_format "all"
+```
+
+## Supported Organisms
+
+| Code | Organism | Description |
+|------|----------|-------------|
+| `human` | Homo sapiens | Human codon optimization |
+| `yeast` | Saccharomyces cerevisiae | Baker's yeast |
+| `ecoli` | Escherichia coli | E. coli bacteria |
+| `mouse` | Mus musculus | House mouse |
+
+*Custom codon tables can be provided via CSV files*
+
+## Demo Data
+
+The `examples/data/` directory contains sample datasets for testing:
+
+| File | Description | Size | Use With |
+|------|-------------|------|----------|
+| `single_protein.txt` | Single test protein (MNDTEAI) | 7 chars | Single optimization |
+| `small_proteins.fasta` | Small FASTA with 2 proteins | 2 sequences | Batch processing |
+| `test_sequences.fasta` | Test sequences (MPNTLACP, MLDQVNKLKYPEVSLT) | 2 sequences | Lambda optimization |
+| `multiple_proteins.fasta` | Multiple proteins including SARS-CoV-2 spike fragment | 5+ sequences | Large batch processing |
+| `codon_usage_freq_table_human.csv` | Human codon usage frequencies | - | Codon optimization |
+| `codon_usage_freq_table_yeast.csv` | Yeast codon usage frequencies | - | Codon optimization |
+| `coding_wheel.txt` | Genetic code mapping | - | Internal use |
+
+### Example Usage
+```bash
+# View demo data
+ls -la @examples/data/
+
+# Use specific demo files in Claude Code
+"Use optimize_single_sequence with @examples/data/single_protein.txt"
+"Process @examples/data/small_proteins.fasta using batch_process_small"
+"Optimize @examples/data/test_sequences.fasta for organism yeast"
+```
+
+## Performance Guidelines
+
+### When to Use Sync API
+- **Single sequences**: Any size, instant results
+- **Small parameter sweeps**: <5 lambda values
+- **Few organisms**: <3 organism comparisons
+- **Small batches**: <100 sequences
+- **Interactive exploration**: Real-time feedback
+
+### When to Use Submit API
+- **Extensive parameter sweeps**: >5 lambda values
+- **Multi-organism analysis**: >3 organisms
+- **Large datasets**: >100 sequences
+- **Research pipelines**: Comprehensive analysis
+- **Long-running tasks**: Expected >30 seconds
+
+### Performance Estimates
+```
+Single optimization:    ~0.003s per sequence
+Lambda tuning:         ~0.045s per sequence per lambda
+Codon optimization:    ~0.05s per sequence per organism
+Batch processing:      ~21.65 sequences/second (with analysis)
+```
+
+## Error Handling
+
+The server provides structured error responses:
+
+```json
+{
+  "status": "error",
+  "error": "File not found: sequences.fasta",
+  "error_type": "FileNotFoundError"
+}
+```
+
+### Common Issues
+1. **Missing files**: Check input file paths
+2. **Invalid sequences**: Use `validate_protein_sequence` first
+3. **Binary not found**: Ensure LinearDesign is installed
+4. **Large datasets**: Use submit API for >100 sequences
+
+## Development
+
+### Project Structure
+```
+src/
+├── server.py              # Main MCP server
+├── utils.py               # Shared utilities
+├── jobs/
+│   ├── manager.py         # Job management system
+│   └── __init__.py
+└── tools/                 # Tool organization
+    └── __init__.py
+
+scripts/                   # Clean optimization scripts
+├── single_optimization.py
+├── lambda_optimization.py
+├── codon_usage_optimization.py
+├── batch_processing.py
+└── lib/                   # Shared libraries
+    ├── io.py
+    └── utils.py
+
+configs/                   # Configuration files
+├── single_optimization_config.json
+├── lambda_optimization_config.json
+├── codon_usage_optimization_config.json
+└── batch_processing_config.json
+
+examples/data/             # Example datasets
+```
+
+### Testing
+```bash
+# Run comprehensive integration tests
+python tests/direct_tool_tests.py
+
+# Run individual tool tests
+python tests/run_integration_tests.py
+
+# Test individual scripts
+python scripts/single_optimization.py --input MNDTEAI --verbose
+
+# Test server startup (will timeout - this is normal)
+timeout 10 python src/server.py
+```
+
+## Troubleshooting
+
+### Common Issues
+
+#### Server Won't Start
+```bash
+# Check Python environment
+which python
+python --version
+
+# Test basic imports
+python -c "from src.server import mcp"
+
+# Check dependencies
+pip list | grep -E "fastmcp|loguru"
+```
+
+#### Tools Not Found
+```bash
+# List available tools directly
+python -c "
+import sys, asyncio
+sys.path.insert(0, '.')
+from src.server import mcp
+async def show_tools():
+    tools = await mcp.get_tools()
+    print(f'Found {len(tools)} tools:')
+    for name in tools:
+        print(f'  - {name}')
+asyncio.run(show_tools())
+"
+```
+
+#### Jobs Stuck in Pending
+```bash
+# Check job directory
+ls -la jobs/
+
+# View recent job logs
+tail -50 jobs/*/job.log
+
+# Check job status directly
+python -c "
+from src.jobs.manager import job_manager
+print(job_manager.list_jobs())
+"
+```
+
+#### Claude Code Connection Issues
+```bash
+# Remove and re-add server
+claude mcp remove LinearDesign
+claude mcp add LinearDesign -- $(which python) $(pwd)/src/server.py
+
+# Check server health
+claude mcp list
+
+# Test in isolation
+fastmcp dev src/server.py
+```
+
+#### Permission Errors
+```bash
+# Check file permissions
+ls -la src/server.py
+chmod +x src/server.py
+
+# Check directory permissions
+ls -la jobs/
+mkdir -p jobs && chmod 755 jobs
+```
+
+### Performance Issues
+
+#### Jobs Taking Too Long
+- Use sync API for small datasets (< 100 sequences)
+- Check system resources during batch processing
+- Monitor logs for bottlenecks
+
+#### Memory Issues
+- Reduce batch sizes in batch_process_small
+- Use submit API for large datasets
+- Clear old job data periodically
+
+### Integration Issues
+
+#### MCP Server Not Connecting
+1. Verify Python path: `which python`
+2. Check server imports: `python -c "from src.server import mcp"`
+3. Test server startup: `fastmcp dev src/server.py`
+4. Check Claude Code logs for detailed errors
+
+#### Tool Calls Failing
+1. Test tools directly: `python tests/direct_tool_tests.py`
+2. Check for path resolution issues
+3. Verify example data exists: `ls examples/data/`
+4. Test with absolute paths instead of relative ones
+
+### Adding New Tools
+1. **Create script** in `scripts/` directory
+2. **Import function** in `src/server.py`
+3. **Add MCP tool** with `@mcp.tool()` decorator
+4. **Add submit version** for long-running tasks
+5. **Update documentation**
+
+## Algorithm Details
+
+**LinearDesign** optimizes mRNA sequences by:
+
+1. **Codon Selection**: Choosing optimal codons based on:
+   - Organism-specific codon usage frequencies
+   - tRNA abundance and charging levels
+   - Translation efficiency metrics
+
+2. **Structure Constraints**: Considering RNA secondary structure:
+   - Minimum Free Energy (MFE) calculations
+   - Hairpin and loop formations
+   - Accessibility for ribosome binding
+
+3. **Parameter Balancing**: Using lambda parameter (λ):
+   - λ = 0: Focus purely on codon optimization
+   - λ > 0: Balance between codon usage and structure
+   - Higher λ: Prioritize structure over codon usage
+
+### Key Metrics
+
+- **CAI (Codon Adaptation Index)**: Translation efficiency score (0-1)
+- **MFE (Minimum Free Energy)**: RNA structure stability (kcal/mol)
+- **Structure**: Dot-bracket notation showing base pairs
+- **GC Content**: Percentage of G+C nucleotides
+
+## Citation
+
+If you use LinearDesign MCP in your research, please cite:
+- **LinearDesign Algorithm**: [Original LinearDesign paper]
+- **MCP Implementation**: This tool and repository
+
+## License
+
+This project follows the same license as the original LinearDesign tool. Please refer to the repository license for details.
+
+## Support
+
+- **Documentation**: See `reports/step6_mcp_tools.md` for detailed API documentation
+- **Issues**: Report bugs and feature requests via GitHub issues
+- **Examples**: Check `examples/data/` for sample datasets
+
+---
+
+🧬 **Ready to optimize your mRNA sequences!** Start with `optimize_single_sequence` for quick tests, then scale up to `submit_comprehensive_analysis` for research workflows.
