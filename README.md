@@ -41,31 +41,38 @@ Provides both synchronous (fast) and asynchronous (background) APIs for protein-
 - **Python 3.10**: Main runtime environment
 - **LinearDesign Binary**: Core optimization algorithm (C++)
 
-### Installation
+### Quick Setup
 
-**Step 1: Environment Setup**
+The easiest way to set up the environment is using the provided setup script:
+
 ```bash
-# Navigate to the MCP directory
-cd /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/lineardesign_mcp
-
-# Activate the environment (mamba preferred)
-mamba activate ./env  # or: conda activate ./env
-
-# Dependencies are pre-installed:
-# - fastmcp, loguru (MCP server dependencies)
-# - All LinearDesign scripts and configs ready
+cd lineardesign_mcp
+bash quick_setup.sh
 ```
 
-**Step 2: Start MCP Server**
+This will automatically create the environment and install all dependencies.
+
+### Manual Installation (Alternative)
+
+If you prefer manual installation:
+
+```bash
+# Create environment
+mamba create -p ./env python=3.10 -y
+mamba activate ./env
+
+# Install MCP dependencies
+pip install fastmcp loguru --ignore-installed
+```
+
+### Start MCP Server
+
 ```bash
 # Development mode with hot reload
 fastmcp dev src/server.py
 
 # Production mode
 python src/server.py
-
-# Test with MCP inspector
-npx @anthropic/mcp-inspector src/server.py
 ```
 
 ## Usage
