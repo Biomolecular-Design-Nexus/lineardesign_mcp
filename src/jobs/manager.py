@@ -1,0 +1,541 @@
+#!/usr/bin/env python3
+"""
+Job management for long-running LinearDesign tasks.
+
+This module provides asynchronous job execution and tracking for batch operations
+and multi-parameter optimization tasks that may take longer to complete.
+"""
+
+import uuid
+import json
+import subprocess
+import threading
+from pathlib import Path
+from datetime import datetime
+from typing import Optional, Dict, Any, List
+from enum import Enum
+from dataclasses import dataclass
+import time
+import sys
+import os
+
+class JobStatus(Enum):
+    """Job execution status enumeration."""
+    PENDING = "pending"
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
+
+
+@dataclass
+class JobMetadata:
+    """Job metadata structure."""
+    job_id: str
+    job_name: str
+    script_path: str
+    args: Dict[str, Any]
+    status: JobStatus
+    submitted_at: str
+    started_at: Optional[str] = None
+    completed_at: Optional[str] = None
+    error: Optional[str] = None
+    progress: float = 0.0
+
+
+class JobManager:
+    """Manages asynchronous job execution for LinearDesign operations."""
+
+    def __init__(self, jobs_dir: Optional[Path] = None, max_concurrent_jobs: int = 4):
+        """Initialize job manager.
+
+        Args:
+            jobs_dir: Directory to store job data
+            max_concurrent_jobs: Maximum number of concurrent jobs
+        """
+        self.jobs_dir = jobs_dir or Path(__file__).parent.parent.parent / "jobs"
+        self.jobs_dir.mkdir(parents=True, exist_ok=True)
+        self.max_concurrent_jobs = max_concurrent_jobs
+        self._running_jobs: Dict[str, subprocess.Popen] = {}
+        self._job_threads: Dict[str, threading.Thread] = {}
+        self._lock = threading.Lock()
+
+    def submit_job(
+        self,
+        script_path: str,
+        args: Dict[str, Any],
+        job_name: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """Submit a new job for background execution.
+
+        Args:
+            script_path: Path to the script to run
+            args: Arguments to pass to the script
+            job_name: Optional name for the job
+
+        Returns:
+            Dict with job_id and submission status
+        """
+        # Generate unique job ID
+        job_id = str(uuid.uuid4())[:8]
+        job_dir = self.jobs_dir / job_id
+        job_dir.mkdir(parents=True, exist_ok=True)
+
+        # Create job metadata
+        metadata = JobMetadata(
+            job_id=job_id,
+            job_name=job_name or f"lineardesign_{job_id}",
+            script_path=script_path,
+            args=args.copy(),
+            status=JobStatus.PENDING,
+            submitted_at=datetime.now().isoformat()
+        )
+
+        # Save metadata
+        self._save_metadata(job_id, metadata)
+
+        # Start job execution
+        self._start_job_thread(job_id)
+
+        return {
+            "status": "submitted",
+            "job_id": job_id,
+            "job_name": metadata.job_name,
+            "message": f"Job {job_id} submitted. Use get_job_status('{job_id}') to monitor progress."
+        }
+
+    def _start_job_thread(self, job_id: str):
+        """Start job execution in a background thread."""
+        def run_job():
+            try:
+                self._execute_job(job_id)
+            except Exception as e:
+                # Handle any thread-level exceptions
+                metadata = self._load_metadata(job_id)
+                if metadata:
+                    metadata.status = JobStatus.FAILED
+                    metadata.error = f"Thread execution error: {str(e)}"
+                    metadata.completed_at = datetime.now().isoformat()
+                    self._save_metadata(job_id, metadata)
+            finally:
+                # Clean up thread tracking
+                with self._lock:
+                    self._running_jobs.pop(job_id, None)
+                    self._job_threads.pop(job_id, None)
+
+        # Create and start thread
+        thread = threading.Thread(target=run_job, daemon=True)
+        self._job_threads[job_id] = thread
+        thread.start()
+
+    def _execute_job(self, job_id: str):
+        """Execute a job in the background."""
+        job_dir = self.jobs_dir / job_id
+        log_file = job_dir / "job.log"
+
+        # Load and update metadata
+        metadata = self._load_metadata(job_id)
+        if not metadata:
+            return
+
+        metadata.status = JobStatus.RUNNING
+        metadata.started_at = datetime.now().isoformat()
+        self._save_metadata(job_id, metadata)
+
+        try:
+            # Build command
+            cmd = self._build_command(metadata.script_path, metadata.args, job_dir)
+
+            # Use project root as working directory instead of scripts directory
+            project_root = Path(metadata.script_path).parent.parent
+
+            # Execute script
+            with open(log_file, 'w') as log:
+                log.write(f"Job {job_id} started at {metadata.started_at}\\n")
+                log.write(f"Command: {' '.join(cmd)}\\n")
+                log.write(f"Working directory: {project_root}\\n")
+                log.write("=" * 50 + "\\n")
+                log.flush()
+
+                # Start process
+                process = subprocess.Popen(
+                    cmd,
+                    stdout=log,
+                    stderr=subprocess.STDOUT,
+                    cwd=str(project_root),
+                    text=True,
+                    env=self._get_environment()
+                )
+
+                # Track running process
+                with self._lock:
+                    self._running_jobs[job_id] = process
+
+                # Wait for completion
+                return_code = process.wait()
+
+                # Log completion
+                log.write("\\n" + "=" * 50 + "\\n")
+                log.write(f"Job completed with return code: {return_code}\\n")
+                log.write(f"Completed at: {datetime.now().isoformat()}\\n")
+
+            # Update metadata based on result
+            if return_code == 0:
+                metadata.status = JobStatus.COMPLETED
+                metadata.progress = 100.0
+
+                # Try to load results
+                self._load_job_results(job_id, job_dir)
+            else:
+                metadata.status = JobStatus.FAILED
+                metadata.error = f"Process exited with code {return_code}"
+
+        except subprocess.TimeoutExpired:
+            metadata.status = JobStatus.FAILED
+            metadata.error = "Job timed out"
+
+        except Exception as e:
+            metadata.status = JobStatus.FAILED
+            metadata.error = f"Execution error: {str(e)}"
+
+        finally:
+            metadata.completed_at = datetime.now().isoformat()
+            self._save_metadata(job_id, metadata)
+
+    def _build_command(self, script_path: str, args: Dict[str, Any], job_dir: Path) -> List[str]:
+        """Build command line for script execution."""
+        cmd = ["python", script_path]
+
+        # Add script arguments
+        for key, value in args.items():
+            if value is not None:
+                if key.startswith("_"):  # Skip internal parameters
+                    continue
+
+                # Convert parameter name to CLI format
+                cli_param = f"--{key.replace('_', '-')}"
+                cmd.append(cli_param)
+
+                # Handle different value types
+                if isinstance(value, bool):
+                    if not value:  # Only add flag if True
+                        cmd.pop()  # Remove the flag
+                elif isinstance(value, (list, tuple)):
+                    cmd.append(",".join(map(str, value)))
+                else:
+                    cmd.append(str(value))
+
+        # Add output directory if not specified
+        if "--output" not in cmd and "--output-dir" not in cmd:
+            cmd.extend(["--output", str(job_dir / "output.json")])
+
+        return cmd
+
+    def _get_environment(self) -> Dict[str, str]:
+        """Get environment variables for script execution."""
+        env = os.environ.copy()
+
+        # Ensure Python path includes our scripts
+        scripts_dir = str(Path(__file__).parent.parent.parent / "scripts")
+        if "PYTHONPATH" in env:
+            env["PYTHONPATH"] = f"{scripts_dir}:{env['PYTHONPATH']}"
+        else:
+            env["PYTHONPATH"] = scripts_dir
+
+        return env
+
+    def _load_job_results(self, job_id: str, job_dir: Path):
+        """Load and validate job results."""
+        result_files = [
+            job_dir / "output.json",
+            job_dir / "results.json",
+            job_dir / "output.txt"
+        ]
+
+        for result_file in result_files:
+            if result_file.exists():
+                # Results found, job completed successfully
+                return
+
+    def get_job_status(self, job_id: str) -> Dict[str, Any]:
+        """Get status of a submitted job."""
+        metadata = self._load_metadata(job_id)
+        if not metadata:
+            return {"status": "error", "error": f"Job {job_id} not found"}
+
+        # Basic status information
+        result = {
+            "job_id": job_id,
+            "job_name": metadata.job_name,
+            "status": metadata.status.value,
+            "progress": metadata.progress,
+            "submitted_at": metadata.submitted_at,
+            "started_at": metadata.started_at,
+            "completed_at": metadata.completed_at
+        }
+
+        # Add error information if failed
+        if metadata.status == JobStatus.FAILED:
+            result["error"] = metadata.error
+
+        # Add runtime information if available
+        if metadata.started_at and metadata.status == JobStatus.RUNNING:
+            started = datetime.fromisoformat(metadata.started_at)
+            runtime = (datetime.now() - started).total_seconds()
+            result["runtime_seconds"] = runtime
+
+        return {"status": "success", **result}
+
+    def get_job_result(self, job_id: str) -> Dict[str, Any]:
+        """Get results of a completed job."""
+        metadata = self._load_metadata(job_id)
+        if not metadata:
+            return {"status": "error", "error": f"Job {job_id} not found"}
+
+        if metadata.status != JobStatus.COMPLETED:
+            return {
+                "status": "error",
+                "error": f"Job not completed. Current status: {metadata.status.value}",
+                "job_status": metadata.status.value
+            }
+
+        # Look for result files
+        job_dir = self.jobs_dir / job_id
+        result_files = {
+            "json": job_dir / "output.json",
+            "results": job_dir / "results.json",
+            "text": job_dir / "output.txt",
+            "csv": job_dir / "output.csv"
+        }
+
+        results = {}
+        for file_type, file_path in result_files.items():
+            if file_path.exists():
+                try:
+                    if file_type in ["json", "results"]:
+                        with open(file_path) as f:
+                            results[file_type] = json.load(f)
+                    else:
+                        with open(file_path) as f:
+                            results[file_type] = f.read()
+                except Exception as e:
+                    results[f"{file_type}_error"] = f"Failed to read {file_path}: {e}"
+
+        if results:
+            return {
+                "status": "success",
+                "job_id": job_id,
+                "job_name": metadata.job_name,
+                "completed_at": metadata.completed_at,
+                "results": results
+            }
+        else:
+            return {
+                "status": "error",
+                "error": "No result files found",
+                "job_id": job_id
+            }
+
+    def get_job_log(self, job_id: str, tail: int = 50) -> Dict[str, Any]:
+        """Get log output from a job."""
+        job_dir = self.jobs_dir / job_id
+        log_file = job_dir / "job.log"
+
+        if not log_file.exists():
+            return {
+                "status": "error",
+                "error": f"Log file not found for job {job_id}"
+            }
+
+        try:
+            with open(log_file, 'r') as f:
+                lines = f.readlines()
+
+            # Get requested lines
+            if tail > 0:
+                selected_lines = lines[-tail:]
+            else:
+                selected_lines = lines
+
+            return {
+                "status": "success",
+                "job_id": job_id,
+                "log_lines": [line.rstrip() for line in selected_lines],
+                "total_lines": len(lines),
+                "showing_lines": len(selected_lines)
+            }
+
+        except Exception as e:
+            return {
+                "status": "error",
+                "error": f"Failed to read log: {e}"
+            }
+
+    def cancel_job(self, job_id: str) -> Dict[str, Any]:
+        """Cancel a running job."""
+        metadata = self._load_metadata(job_id)
+        if not metadata:
+            return {"status": "error", "error": f"Job {job_id} not found"}
+
+        if metadata.status not in [JobStatus.PENDING, JobStatus.RUNNING]:
+            return {
+                "status": "error",
+                "error": f"Cannot cancel job in status: {metadata.status.value}"
+            }
+
+        # Terminate process if running
+        with self._lock:
+            if job_id in self._running_jobs:
+                try:
+                    process = self._running_jobs[job_id]
+                    process.terminate()
+                    # Give it a moment to terminate gracefully
+                    try:
+                        process.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        process.kill()  # Force kill if needed
+                except Exception as e:
+                    return {"status": "error", "error": f"Failed to terminate process: {e}"}
+
+        # Update metadata
+        metadata.status = JobStatus.CANCELLED
+        metadata.completed_at = datetime.now().isoformat()
+        metadata.error = "Job cancelled by user request"
+        self._save_metadata(job_id, metadata)
+
+        return {
+            "status": "success",
+            "message": f"Job {job_id} cancelled successfully",
+            "job_id": job_id
+        }
+
+    def list_jobs(self, status: Optional[str] = None, limit: int = 50) -> Dict[str, Any]:
+        """List jobs, optionally filtered by status."""
+        try:
+            jobs = []
+
+            # Scan job directories
+            for job_dir in self.jobs_dir.iterdir():
+                if job_dir.is_dir() and len(job_dir.name) == 8:  # Job ID format
+                    metadata = self._load_metadata(job_dir.name)
+                    if metadata:
+                        # Filter by status if specified
+                        if status is None or metadata.status.value == status:
+                            job_info = {
+                                "job_id": metadata.job_id,
+                                "job_name": metadata.job_name,
+                                "status": metadata.status.value,
+                                "submitted_at": metadata.submitted_at,
+                                "started_at": metadata.started_at,
+                                "completed_at": metadata.completed_at,
+                                "progress": metadata.progress
+                            }
+
+                            # Add runtime for running jobs
+                            if metadata.status == JobStatus.RUNNING and metadata.started_at:
+                                started = datetime.fromisoformat(metadata.started_at)
+                                runtime = (datetime.now() - started).total_seconds()
+                                job_info["runtime_seconds"] = runtime
+
+                            jobs.append(job_info)
+
+            # Sort by submission time (newest first)
+            jobs.sort(key=lambda x: x["submitted_at"], reverse=True)
+
+            # Apply limit
+            if limit > 0:
+                jobs = jobs[:limit]
+
+            return {
+                "status": "success",
+                "jobs": jobs,
+                "total_jobs": len(jobs),
+                "filter_status": status
+            }
+
+        except Exception as e:
+            return {
+                "status": "error",
+                "error": f"Failed to list jobs: {e}"
+            }
+
+    def cleanup_old_jobs(self, days: int = 30) -> Dict[str, Any]:
+        """Clean up old job data."""
+        cutoff_date = datetime.now().timestamp() - (days * 24 * 60 * 60)
+        cleaned_count = 0
+
+        try:
+            for job_dir in self.jobs_dir.iterdir():
+                if job_dir.is_dir():
+                    metadata = self._load_metadata(job_dir.name)
+                    if metadata and metadata.completed_at:
+                        completed_time = datetime.fromisoformat(metadata.completed_at).timestamp()
+                        if completed_time < cutoff_date:
+                            # Remove job directory
+                            import shutil
+                            shutil.rmtree(job_dir)
+                            cleaned_count += 1
+
+            return {
+                "status": "success",
+                "cleaned_jobs": cleaned_count,
+                "message": f"Cleaned {cleaned_count} jobs older than {days} days"
+            }
+
+        except Exception as e:
+            return {
+                "status": "error",
+                "error": f"Failed to cleanup jobs: {e}"
+            }
+
+    def _save_metadata(self, job_id: str, metadata: JobMetadata):
+        """Save job metadata to disk."""
+        meta_file = self.jobs_dir / job_id / "metadata.json"
+        meta_file.parent.mkdir(parents=True, exist_ok=True)
+
+        # Convert to dict for JSON serialization
+        meta_dict = {
+            "job_id": metadata.job_id,
+            "job_name": metadata.job_name,
+            "script_path": metadata.script_path,
+            "args": metadata.args,
+            "status": metadata.status.value,
+            "submitted_at": metadata.submitted_at,
+            "started_at": metadata.started_at,
+            "completed_at": metadata.completed_at,
+            "error": metadata.error,
+            "progress": metadata.progress
+        }
+
+        with open(meta_file, 'w') as f:
+            json.dump(meta_dict, f, indent=2, ensure_ascii=False)
+
+    def _load_metadata(self, job_id: str) -> Optional[JobMetadata]:
+        """Load job metadata from disk."""
+        meta_file = self.jobs_dir / job_id / "metadata.json"
+        if not meta_file.exists():
+            return None
+
+        try:
+            with open(meta_file, 'r') as f:
+                meta_dict = json.load(f)
+
+            return JobMetadata(
+                job_id=meta_dict["job_id"],
+                job_name=meta_dict["job_name"],
+                script_path=meta_dict["script_path"],
+                args=meta_dict["args"],
+                status=JobStatus(meta_dict["status"]),
+                submitted_at=meta_dict["submitted_at"],
+                started_at=meta_dict.get("started_at"),
+                completed_at=meta_dict.get("completed_at"),
+                error=meta_dict.get("error"),
+                progress=meta_dict.get("progress", 0.0)
+            )
+
+        except Exception:
+            return None
+
+
+# Global job manager instance
+job_manager = JobManager()
