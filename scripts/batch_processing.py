@@ -26,6 +26,7 @@ import csv
 import json
 import time
 from pathlib import Path
+from lib.utils import jsonable_config
 from datetime import datetime
 from typing import Union, Optional, Dict, Any, List, Tuple
 import statistics
@@ -143,7 +144,7 @@ def run_batch_processing(
         "metadata": {
             "total_sequences": len(sequences),
             "total_time": total_time,
-            "config": config
+            "config": jsonable_config(config)
         }
     }
 

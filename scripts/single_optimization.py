@@ -23,6 +23,7 @@ import subprocess
 import sys
 import os
 from pathlib import Path
+from lib.utils import jsonable_config
 from typing import Union, Optional, Dict, Any
 
 # ==============================================================================
@@ -111,7 +112,7 @@ def run_single_optimization(
         "output_file": str(output_path) if output_path else None,
         "metadata": {
             "input_protein": protein_sequence,
-            "config": config
+            "config": jsonable_config(config)
         }
     }
 

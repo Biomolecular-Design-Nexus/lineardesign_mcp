@@ -73,6 +73,25 @@ def calculate_structure_metrics(structure: str) -> Dict[str, Any]:
 
     return metrics
 
+def jsonable_config(config: Dict[str, Any]) -> Dict[str, Any]:
+    """Return a JSON-serialisable copy of a config mapping.
+
+    ``valid_amino_acids`` is held as a ``set`` for fast membership tests; a set
+    is not JSON-serialisable and, when stringified, has a process-dependent
+    order. Convert sets to sorted lists (recursively) before embedding a config
+    in a tool payload.
+    """
+    out: Dict[str, Any] = {}
+    for key, value in config.items():
+        if isinstance(value, set):
+            out[key] = sorted(value)
+        elif isinstance(value, dict):
+            out[key] = jsonable_config(value)
+        else:
+            out[key] = value
+    return out
+
+
 def flatten_config(config: Dict[str, Any]) -> Dict[str, Any]:
     """Flatten nested config sections into a single level.
 

@@ -24,6 +24,7 @@ import sys
 import os
 import csv
 from pathlib import Path
+from lib.utils import jsonable_config
 from typing import Union, Optional, Dict, Any, List, Tuple
 
 # ==============================================================================
@@ -125,7 +126,7 @@ def run_codon_usage_optimization(
         "metadata": {
             "input_sequences": sequences,
             "codon_tables": codon_tables,
-            "config": config
+            "config": jsonable_config(config)
         }
     }
 

@@ -24,6 +24,7 @@ import sys
 import os
 import csv
 from pathlib import Path
+from lib.utils import jsonable_config
 from typing import Union, Optional, Dict, Any, List
 
 # ==============================================================================
@@ -116,7 +117,7 @@ def run_lambda_optimization(
         "output_file": str(output_path) if output_path else None,
         "metadata": {
             "input_sequences": sequences,
-            "config": config
+            "config": jsonable_config(config)
         }
     }
 
