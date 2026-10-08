@@ -26,7 +26,7 @@ Provides both synchronous (fast) and asynchronous (background) APIs for protein-
 🔬 **Optimization Capabilities**
 - Single sequence optimization (~0.06s per sequence end-to-end)
 - Lambda parameter tuning for MFE vs CAI balance
-- Multi-organism codon optimization (human, yeast, E.coli, mouse)
+- Multi-organism codon optimization (human, yeast; ecoli/mouse via custom tables)
 - High-throughput batch processing (21+ sequences/second)
 
 📊 **Job Management**
@@ -257,14 +257,17 @@ Use submit_batch_processing with input_data "@examples/data/multiple_proteins.fa
 
 ## Supported Organisms
 
-| Code | Organism | Description |
-|------|----------|-------------|
-| `human` | Homo sapiens | Human codon optimization |
-| `yeast` | Saccharomyces cerevisiae | Baker's yeast |
-| `ecoli` | Escherichia coli | E. coli bacteria |
-| `mouse` | Mus musculus | House mouse |
+| Code | Organism | Bundled table | Description |
+|------|----------|---------------|-------------|
+| `human` | Homo sapiens | ✅ | Human codon optimization |
+| `yeast` | Saccharomyces cerevisiae | ✅ | Baker's yeast |
+| `ecoli` | Escherichia coli | ⚠️ custom table needed | E. coli bacteria |
+| `mouse` | Mus musculus | ⚠️ custom table needed | House mouse |
 
-*Custom codon tables can be provided via CSV files*
+Only `human` and `yeast` ship with a codon-usage table
+(`examples/data/codon_usage_freq_table_*.csv`). `ecoli`/`mouse` are recognised
+codes but need `--codon-table <your.csv>`. `get_supported_organisms()` reports
+both the declared codes and the `available_tables`.
 
 ## Demo Data
 
