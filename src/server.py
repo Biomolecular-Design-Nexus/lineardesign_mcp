@@ -552,18 +552,24 @@ def validate_protein_sequence(sequence: str) -> dict:
         Dictionary with validation results and any issues found
     """
     try:
-        # Import validation function from shared library
-        sys.path.append(str(SCRIPTS_DIR / "lib"))
-        from utils import validate_protein_sequence as validate_seq
+        # Import the validation helper from the shared library package.
+        # The package-qualified import is required: a bare `from utils import`
+        # would resolve to src/utils.py, which shadows scripts/lib/utils.py.
+        from lib.utils import validate_protein_sequence as validate_seq
 
-        is_valid, issues = validate_seq(sequence)
+        # scripts/lib/utils.validate_protein_sequence returns a bool.
+        is_valid = validate_seq(sequence)
+        issues = [] if is_valid else [
+            "Sequence contains characters outside the valid amino-acid alphabet "
+            "(ACDEFGHIKLMNPQRSTVWY*)"
+        ]
 
         return {
             "status": "success",
             "valid": is_valid,
             "sequence": sequence,
             "length": len(sequence),
-            "issues": issues or []
+            "issues": issues
         }
 
     except Exception as e:
