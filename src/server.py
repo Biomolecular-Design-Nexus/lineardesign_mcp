@@ -146,7 +146,7 @@ def optimize_single_sequence(
         Dictionary with optimization results including mRNA sequence, MFE, and CAI
 
     Example:
-        optimize_single_sequence(protein="MNDTEAI", verbose=True)
+        optimize_single_sequence(input_data="MNDTEAI", verbose=True)
         → Returns: {"result": {"mRNA": "AUGAACGAUACGGAGGCGAUC", "MFE": -1.1, "CAI": 0.695}, ...}
     """
     try:

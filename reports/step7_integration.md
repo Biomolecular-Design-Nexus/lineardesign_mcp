@@ -169,7 +169,7 @@ What LinearDesign tools are available? Give me a brief description of each.
 
 ### Sync Tool Examples
 ```
-Use optimize_single_sequence with protein="MNDTEAI" and verbose=true
+Use optimize_single_sequence with input_data="MNDTEAI" and verbose=true
 ```
 
 ```

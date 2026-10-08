@@ -95,7 +95,7 @@ src/
 
 **Example:**
 ```
-Use optimize_single_sequence with protein "MNDTEAI" and verbose true
+Use optimize_single_sequence with input_data="MNDTEAI" and verbose true
 ```
 
 ---
@@ -397,7 +397,7 @@ Use submit_comprehensive_analysis with input_data "research_sequences.fasta"
 
 ### Quick Single Optimization (Sync)
 ```
-1. Use optimize_single_sequence with protein "MNDTEAI" and verbose true
+1. Use optimize_single_sequence with input_data="MNDTEAI" and verbose true
    → Returns: {"result": {"mRNA": "AUGAACGAUACGGAGGCGAUC", "MFE": -1.1, "CAI": 0.695}}
 ```
 

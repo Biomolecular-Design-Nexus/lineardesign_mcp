@@ -93,7 +93,7 @@ claude
 ```
 # In Claude Code:
 
-"Use optimize_single_sequence with protein='MNDTEAI' and verbose=true"
+"Use optimize_single_sequence with input_data='MNDTEAI' and verbose=true"
 
 "Submit a lambda optimization for examples/data/small_proteins.fasta with lambda_range=[0, 3, 1]"
 

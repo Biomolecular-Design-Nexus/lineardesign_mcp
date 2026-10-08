@@ -6,7 +6,7 @@
       "name": "optimize_single_sequence",
       "type": "sync",
       "description": "Single protein mRNA optimization",
-      "example_prompt": "Use optimize_single_sequence with protein 'MNDTEAI' and verbose true"
+      "example_prompt": "Use optimize_single_sequence with input_data 'MNDTEAI' and verbose true"
     },
     {
       "name": "optimize_lambda_tuning",

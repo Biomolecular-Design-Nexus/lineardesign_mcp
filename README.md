@@ -119,7 +119,7 @@ claude
 "What LinearDesign tools do you have access to?"
 
 # Quick optimization
-"Use optimize_single_sequence with protein='MNDTEAI' and verbose=true"
+"Use optimize_single_sequence with input_data='MNDTEAI' and verbose=true"
 
 # Get example data
 "Show me what example datasets are available using get_example_data"
@@ -191,7 +191,7 @@ Helper tools for validation and discovery:
 
 ### 1. Quick Single Optimization
 ```
-Use optimize_single_sequence with protein "MNDTEAI" and verbose true
+Use optimize_single_sequence with input_data="MNDTEAI" and verbose true
 ```
 **Returns**: Immediate mRNA optimization results
 ```json
