@@ -21,7 +21,7 @@ Provides both synchronous (fast) and asynchronous (background) APIs for protein-
 
 ✨ **Dual API Design**
 - **Sync Tools**: Fast operations (<30s) with immediate results
-- **Submit Tools**: Background jobs for large datasets with progress tracking
+- **Submit Tools**: Background jobs for large datasets (poll status by job ID)
 
 🔬 **Optimization Capabilities**
 - Single sequence optimization (~0.06s per sequence end-to-end)
@@ -30,7 +30,7 @@ Provides both synchronous (fast) and asynchronous (background) APIs for protein-
 - High-throughput batch processing (21+ sequences/second)
 
 📊 **Job Management**
-- Real-time progress tracking with job IDs
+- Job status tracking with job IDs (poll get_job_status)
 - Persistent job state and log streaming
 - Comprehensive error handling and recovery
 
@@ -179,7 +179,7 @@ Track and manage background operations:
 
 | Tool | Description |
 |------|-------------|
-| `get_job_status` | Check job progress and status |
+| `get_job_status` | Check a job's status and timestamps |
 | `get_job_result` | Retrieve completed job results |
 | `get_job_log` | View execution logs |
 | `cancel_job` | Cancel running jobs |
@@ -235,7 +235,7 @@ Use submit_comprehensive_analysis with input_data "@examples/data/test_sequences
 
 # 2. Monitor progress
 Use get_job_status with job_id "abc123"
-→ Returns: {"status": "running", "progress": 45}
+→ Returns: {"status": "running", "job_id": "abc123", "job_name": "comprehensive_analysis", "submitted_at": "...", "started_at": "...", "completed_at": null}
 
 # 3. Check logs
 Use get_job_log with job_id "abc123" and tail 20
