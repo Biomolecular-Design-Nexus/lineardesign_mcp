@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Optional, List, Union, Dict, Any
 import sys
 import json
+from contextlib import redirect_stdout
 
 # Setup paths
 SCRIPT_DIR = Path(__file__).parent.resolve()
@@ -44,6 +45,17 @@ except ImportError as e:
 
 # Create MCP server
 mcp = FastMCP("LinearDesign")
+
+
+def _run_script_quietly(func, **kwargs):
+    """Run an in-process script function with its stdout redirected to stderr.
+
+    The scripts print progress for CLI users. When the MCP server imports and
+    calls them, that text would otherwise land on the server's stdout, which
+    carries the stdio JSON-RPC stream, and the client would fail to parse it.
+    """
+    with redirect_stdout(sys.stderr):
+        return func(**kwargs)
 
 # ==============================================================================
 # Job Management Tools (for async operations)
@@ -153,7 +165,7 @@ def optimize_single_sequence(
         # Use provided protein sequence or input_data
         sequence_input = protein if protein else input_data
 
-        result = run_single_optimization(
+        result = _run_script_quietly(run_single_optimization,
             input_data=sequence_input,
             output_file=output_file,
             verbose=verbose
@@ -203,7 +215,7 @@ def optimize_lambda_tuning(
         # Use provided sequences or input_data
         sequence_input = sequences.split(",") if sequences else input_data
 
-        result = run_lambda_optimization(
+        result = _run_script_quietly(run_lambda_optimization,
             input_data=sequence_input,
             lambda_value=lambda_value,
             lambda_range=lambda_range,
@@ -257,7 +269,7 @@ def optimize_codon_usage(
         # Use provided protein sequence or input_data
         sequence_input = protein if protein else input_data
 
-        result = run_codon_usage_optimization(
+        result = _run_script_quietly(run_codon_usage_optimization,
             input_data=sequence_input,
             organism=organism,
             codon_table=codon_table,
@@ -314,7 +326,7 @@ def batch_process_small(
                 "error": "Batch size too large for sync operation. Use submit_batch_processing for >100 sequences."
             }
 
-        result = run_batch_processing(
+        result = _run_script_quietly(run_batch_processing,
             input_data=input_data,
             lambda_value=lambda_value,
             format=output_format,
