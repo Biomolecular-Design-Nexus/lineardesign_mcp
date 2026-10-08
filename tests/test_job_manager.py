@@ -119,3 +119,34 @@ def test_result_is_found_when_the_caller_supplies_output_dir(tmp_path):
     assert result["status"] == "success"
     assert result["result"]["success"] is True
     assert str(out_dir) in result["output_file"]
+
+
+def test_metadata_writes_are_atomic_under_concurrent_reads(tmp_path):
+    """BUG-R: readers must never observe a half-written metadata.json."""
+    import threading
+
+    manager = JobManager(jobs_dir=tmp_path)
+    job_id = "race"
+    (tmp_path / job_id).mkdir()
+    payload = {"job_id": job_id, "status": "completed", "pad": "x" * 200_000}
+    manager._save_metadata(job_id, dict(payload))  # seed one valid file first
+    stop = threading.Event()
+    failures = []
+
+    def writer():
+        while not stop.is_set():
+            manager._save_metadata(job_id, dict(payload))
+
+    thread = threading.Thread(target=writer, daemon=True)
+    thread.start()
+    try:
+        for _ in range(3000):
+            loaded = manager._load_metadata(job_id)
+            if loaded is None or loaded.get("job_id") != job_id:
+                failures.append(loaded)
+                break
+    finally:
+        stop.set()
+        thread.join(timeout=5)
+
+    assert not failures, f"observed a torn metadata read: {failures[:1]}"

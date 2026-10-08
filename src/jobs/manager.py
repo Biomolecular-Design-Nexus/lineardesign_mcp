@@ -190,11 +190,14 @@ class JobManager:
 
         if process is not None and process.poll() is None:
             try:
-                process.terminate()
+                # Record the terminal state *before* terminating, so the worker
+                # thread (unblocked by terminate) can never persist `failed`
+                # over a cancellation.
                 metadata["status"] = JobStatus.CANCELLED.value
                 metadata["completed_at"] = datetime.now().isoformat()
                 metadata.pop("error", None)
                 self._save_metadata(job_id, metadata)
+                process.terminate()
                 return {"status": "success", "message": f"Job {job_id} cancelled"}
             except OSError as exc:
                 return {"status": "error", "error": f"Failed to cancel job: {exc}"}
@@ -274,6 +277,10 @@ class JobManager:
                 metadata["status"] = JobStatus.FAILED.value
                 metadata["error"] = str(exc)
             finally:
+                latest = self._load_metadata(job_id) or {}
+                if latest.get("status") == JobStatus.CANCELLED.value:
+                    metadata["status"] = JobStatus.CANCELLED.value
+                    metadata.pop("error", None)
                 metadata["completed_at"] = datetime.now().isoformat()
                 self._save_metadata(job_id, metadata)
                 self._running_jobs.pop(job_id, None)
@@ -283,11 +290,23 @@ class JobManager:
     def _save_metadata(self, job_id: str, metadata: Dict[str, Any]) -> None:
         meta_file = self.jobs_dir / job_id / "metadata.json"
         meta_file.parent.mkdir(parents=True, exist_ok=True)
+        # Write to a sibling temp file and atomically replace, so a concurrent
+        # reader (get_job_status, list_jobs) never sees a torn JSON document.
+        tmp_file = meta_file.with_suffix(f".json.tmp-{os.getpid()}-{threading.get_ident()}")
         try:
-            with open(meta_file, "w") as handle:
+            with open(tmp_file, "w") as handle:
                 json.dump(metadata, handle, indent=2)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(tmp_file, meta_file)
         except OSError as exc:
             print(f"Warning: Failed to save metadata for job {job_id}: {exc}")
+        finally:
+            if tmp_file.exists():
+                try:
+                    tmp_file.unlink()
+                except OSError:
+                    pass
 
     def _load_metadata(self, job_id: str) -> Optional[Dict[str, Any]]:
         meta_file = self.jobs_dir / job_id / "metadata.json"
