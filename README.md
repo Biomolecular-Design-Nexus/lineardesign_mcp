@@ -27,7 +27,7 @@ Provides both synchronous (fast) and asynchronous (background) APIs for protein-
 - Single sequence optimization (~0.06s per sequence end-to-end)
 - Lambda parameter tuning for MFE vs CAI balance
 - Multi-organism codon optimization (human, yeast; ecoli/mouse via custom tables)
-- High-throughput batch processing (21+ sequences/second)
+- High-throughput batch processing (20+ sequences/second on small batches)
 
 📊 **Job Management**
 - Job status tracking with job IDs (poll get_job_status)

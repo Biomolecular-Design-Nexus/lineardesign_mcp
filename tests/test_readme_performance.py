@@ -81,3 +81,14 @@ def test_tool_table_runtimes_agree_with_the_estimate_block():
     assert table["optimize_lambda_tuning"] == est["optimize_lambda_tuning"]
     assert table["optimize_codon_usage"] == est["optimize_codon_usage"]
     assert abs(table["batch_process_small"] - est["batch_per_seq"]) <= 0.011
+
+
+def test_features_batch_claim_is_a_true_lower_bound():
+    readme = (ROOT / "README.md").read_text()
+    claim = re.search(r"batch processing \(([0-9]+)\+ sequences/second[^)]*\)", readme)
+    assert claim, "no batch-throughput claim in Features"
+    lower_bound = int(claim.group(1))
+    per_sec = 1.0 / _estimate_block()["batch_per_seq"]
+    assert lower_bound <= per_sec, (
+        f"Features claims {lower_bound}+ seq/s but the estimate block implies only {per_sec:.1f}"
+    )
