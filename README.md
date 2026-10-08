@@ -516,7 +516,6 @@ mkdir -p jobs && chmod 755 jobs
 - **CAI (Codon Adaptation Index)**: Translation efficiency score (0-1)
 - **MFE (Minimum Free Energy)**: RNA structure stability (kcal/mol)
 - **Structure**: Dot-bracket notation showing base pairs
-- **GC Content**: Percentage of G+C nucleotides
 
 ## Citation
 
