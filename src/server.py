@@ -47,6 +47,18 @@ except ImportError as e:
 mcp = FastMCP("LinearDesign")
 
 
+def _normalize_sequence_input(value):
+    """Accept the documented "path, single sequence or comma-separated list".
+
+    The scripts take either a path/single string or a list of sequences, so a
+    comma-separated string is split into a list here (a real path is left
+    untouched, commas and all).
+    """
+    if isinstance(value, str) and "," in value and not Path(value).exists():
+        return [item.strip() for item in value.split(",") if item.strip()]
+    return value
+
+
 def _run_script_quietly(func, **kwargs):
     """Run an in-process script function with its stdout redirected to stderr.
 
@@ -213,7 +225,7 @@ def optimize_lambda_tuning(
     """
     try:
         # Use provided sequences or input_data
-        sequence_input = sequences.split(",") if sequences else input_data
+        sequence_input = sequences.split(",") if sequences else _normalize_sequence_input(input_data)
 
         result = _run_script_quietly(run_lambda_optimization,
             input_data=sequence_input,
@@ -267,7 +279,7 @@ def optimize_codon_usage(
     """
     try:
         # Use provided protein sequence or input_data
-        sequence_input = protein if protein else input_data
+        sequence_input = protein if protein else _normalize_sequence_input(input_data)
 
         result = _run_script_quietly(run_codon_usage_optimization,
             input_data=sequence_input,
@@ -327,7 +339,7 @@ def batch_process_small(
             }
 
         result = _run_script_quietly(run_batch_processing,
-            input_data=input_data,
+            input_data=_normalize_sequence_input(input_data),
             lambda_value=lambda_value,
             format=output_format,
             batch_size=batch_size,

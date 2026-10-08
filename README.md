@@ -217,13 +217,13 @@ Use optimize_single_sequence with input_data="MNDTEAI" and verbose true
 
 ### 2. Parameter Exploration
 ```
-Use optimize_lambda_tuning with sequences "MNDTEAI,MLDQVNKLKYPEVSLT" and lambda_value 3.0
+Use optimize_lambda_tuning with input_data="MNDTEAI,MLDQVNKLKYPEVSLT" and lambda_value=3.0
 ```
 **Returns**: Comparative analysis showing MFE vs CAI trade-offs
 
 ### 3. Multi-Organism Comparison
 ```
-Use optimize_codon_usage with protein "MNDTEAI", organism "yeast", and compare_organisms true
+Use optimize_codon_usage with input_data="MNDTEAI", organism="yeast", and compare_organisms=true
 ```
 **Returns**: Optimization results across multiple organisms
 

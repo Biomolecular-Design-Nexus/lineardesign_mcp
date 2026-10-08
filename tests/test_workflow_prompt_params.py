@@ -1,0 +1,46 @@
+"""Workflow prompts naming a tool must supply its required input_data (BUG-V/W).
+
+Examples 2 and 3 used the optional alternatives (sequences= / protein=)
+without input_data, which is the required first argument -- the same failure
+mode as BUG-E.
+"""
+import inspect
+import re
+from pathlib import Path
+
+import server
+
+ROOT = Path(__file__).resolve().parent.parent
+REQUIRES_INPUT = {
+    "optimize_single_sequence", "optimize_lambda_tuning", "optimize_codon_usage",
+    "batch_process_small", "submit_lambda_optimization", "submit_codon_optimization",
+    "submit_batch_processing", "submit_comprehensive_analysis",
+}
+PROMPT_RE = re.compile(r"^\"?Use ([a-z_]+) with (.+?)\"?$", re.M)
+
+
+def _prompts():
+    readme = (ROOT / "README.md").read_text()
+    prompts = readme.split("## Workflow Examples", 1)[1].split("## Supported Organisms", 1)[0]
+    return PROMPT_RE.findall(prompts)
+
+
+def test_every_listed_tool_really_exists():
+    for tool, _ in _prompts():
+        assert hasattr(server, tool), f"README prompt names unknown tool {tool}"
+
+
+def test_prompts_that_need_input_data_supply_it():
+    missing = [(t, params) for t, params in _prompts()
+               if t in REQUIRES_INPUT and "input_data" not in params]
+    assert not missing, f"prompts omit the required input_data: {missing}"
+
+
+def test_prompts_only_name_real_parameters():
+    bad = []
+    for tool, params in _prompts():
+        sig = inspect.signature(getattr(server, tool))
+        for name in re.findall(r"([a-z_]+)\s*=", params):
+            if name not in sig.parameters:
+                bad.append((tool, name))
+    assert not bad, f"prompts use unknown parameters: {bad}"
