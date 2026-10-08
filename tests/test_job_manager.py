@@ -1,0 +1,106 @@
+"""Contract tests for the reconstructed async job manager (BUG-A)."""
+import time
+
+import pytest
+
+from jobs.manager import JobManager, JobStatus, build_command
+
+FIXTURES = __import__("pathlib").Path(__file__).resolve().parent / "_scripts"
+TERMINAL = {"completed", "failed", "cancelled"}
+
+
+def wait_for(manager, job_id, timeout=20.0):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        info = manager.get_job_status(job_id)
+        if info.get("status") in TERMINAL:
+            return info
+        time.sleep(0.1)
+    raise AssertionError(f"job {job_id} did not reach a terminal state in {timeout}s")
+
+
+def test_submit_returns_job_id_and_persists_metadata(tmp_path):
+    manager = JobManager(jobs_dir=tmp_path)
+    result = manager.submit_job(str(FIXTURES / "ok_job.py"), {"input": "MNDTEAI"}, "ok")
+
+    assert result["status"] == "submitted"
+    job_id = result["job_id"]
+    assert job_id
+    assert (tmp_path / job_id / "metadata.json").exists()
+    wait_for(manager, job_id)
+
+
+def test_successful_job_completes_with_result_and_log(tmp_path):
+    manager = JobManager(jobs_dir=tmp_path)
+    job_id = manager.submit_job(str(FIXTURES / "ok_job.py"), {"input": "MNDTEAI"}, "ok")["job_id"]
+
+    info = wait_for(manager, job_id)
+    assert info["status"] == JobStatus.COMPLETED.value
+
+    result = manager.get_job_result(job_id)
+    assert result["status"] == "success"
+    assert result["result"]["success"] is True
+    assert "MNDTEAI" in result["result"]["argv"]
+
+    log = manager.get_job_log(job_id)
+    assert log["status"] == "success"
+    assert any("OK_JOB_DONE" in line for line in log["log_lines"])
+
+    listing = manager.list_jobs()
+    assert listing["status"] == "success"
+    assert [j["job_id"] for j in listing["jobs"]] == [job_id]
+
+
+def test_failed_job_records_error(tmp_path):
+    manager = JobManager(jobs_dir=tmp_path)
+    job_id = manager.submit_job(str(FIXTURES / "fail_job.py"), {}, "boom")["job_id"]
+
+    info = wait_for(manager, job_id)
+    assert info["status"] == JobStatus.FAILED.value
+    assert info["error"]
+
+
+def test_cancel_marks_job_cancelled_and_is_terminal(tmp_path):
+    manager = JobManager(jobs_dir=tmp_path)
+    job_id = manager.submit_job(str(FIXTURES / "slow_job.py"), {}, "slow")["job_id"]
+
+    # Wait until the process is actually running before cancelling.
+    deadline = time.time() + 10
+    while time.time() < deadline and manager.get_job_status(job_id)["status"] != JobStatus.RUNNING.value:
+        time.sleep(0.1)
+    assert manager.cancel_job(job_id)["status"] == "success"
+
+    info = wait_for(manager, job_id)
+    assert info["status"] == JobStatus.CANCELLED.value
+    # Sticky: a later poll must not flip back to failed.
+    time.sleep(0.5)
+    assert manager.get_job_status(job_id)["status"] == JobStatus.CANCELLED.value
+
+
+def test_unknown_job_is_reported_as_error(tmp_path):
+    manager = JobManager(jobs_dir=tmp_path)
+    assert manager.get_job_status("nope")["status"] == "error"
+    assert manager.get_job_result("nope")["status"] == "error"
+    assert manager.get_job_log("nope")["status"] == "error"
+    assert manager.cancel_job("nope")["status"] == "error"
+
+
+def test_build_command_translates_mcp_args_to_cli_flags():
+    cmd = build_command(
+        "scripts/lambda_optimization.py",
+        {"sequences": "MNDTEAI", "lambda_range": "0,5,1", "output_dir": "/tmp/out", "verbose": True},
+    )
+    assert cmd[1].endswith("lambda_optimization.py")
+    assert "--sequences" in cmd and "MNDTEAI" in cmd
+    assert cmd[cmd.index("--lambda-range"):cmd.index("--lambda-range") + 4] == ["--lambda-range", "0", "5", "1"]
+    assert cmd[cmd.index("--output-dir") + 1] == "/tmp/out"
+    assert "--verbose" in cmd
+
+
+def test_build_command_handles_boolean_flags_without_values():
+    cmd = build_command(
+        "scripts/codon_usage_optimization.py",
+        {"input": "x.fasta", "compare_organisms": True, "organisms": "human,yeast"},
+    )
+    assert "--compare-organisms" in cmd
+    assert "--organisms" in cmd and "human,yeast" in cmd
