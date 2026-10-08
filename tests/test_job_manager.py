@@ -104,3 +104,18 @@ def test_build_command_handles_boolean_flags_without_values():
     )
     assert "--compare-organisms" in cmd
     assert "--organisms" in cmd and "human,yeast" in cmd
+
+
+def test_result_is_found_when_the_caller_supplies_output_dir(tmp_path):
+    """BUG-K: artifacts written outside the job dir must still be retrievable."""
+    out_dir = tmp_path / "caller_out"
+    manager = JobManager(jobs_dir=tmp_path / "jobs")
+    job_id = manager.submit_job(
+        str(FIXTURES / "ok_job.py"), {"output_dir": str(out_dir)}, "external-out"
+    )["job_id"]
+
+    wait_for(manager, job_id)
+    result = manager.get_job_result(job_id)
+    assert result["status"] == "success"
+    assert result["result"]["success"] is True
+    assert str(out_dir) in result["output_file"]

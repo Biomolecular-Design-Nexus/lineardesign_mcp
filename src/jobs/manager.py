@@ -88,6 +88,7 @@ class JobManager:
             "job_name": job_name or f"job_{job_id}",
             "script": script_path,
             "args": args,
+            "output_dir": args.get("output_dir"),
             "status": JobStatus.PENDING.value,
             "submitted_at": datetime.now().isoformat(),
             "started_at": None,
@@ -131,8 +132,15 @@ class JobManager:
                 "error": f"Job not completed. Current status: {metadata['status']}",
             }
 
-        job_dir = self.jobs_dir / job_id
-        artifacts = [p for p in sorted(job_dir.iterdir()) if p.is_file() and p.name not in _INTERNAL_FILES]
+        artifacts = []
+        seen = set()
+        for directory in self._result_dirs(metadata):
+            if not directory.is_dir():
+                continue
+            for path in sorted(directory.iterdir()):
+                if path.is_file() and path.name not in _INTERNAL_FILES and path.resolve() not in seen:
+                    seen.add(path.resolve())
+                    artifacts.append(path)
         if not artifacts:
             return {"status": "error", "error": "No result files found"}
 
@@ -218,6 +226,16 @@ class JobManager:
             return {"status": "error", "error": f"Failed to list jobs: {exc}"}
 
     # -- internals ----------------------------------------------------------
+    def _result_dirs(self, metadata: Dict[str, Any]) -> List[Path]:
+        """Directories that may hold a job's artifacts: job dir + caller output_dir."""
+        dirs = [self.jobs_dir / metadata["job_id"]]
+        supplied = metadata.get("output_dir")
+        if supplied:
+            candidate = Path(supplied)
+            if candidate.resolve() not in {d.resolve() for d in dirs}:
+                dirs.append(candidate)
+        return dirs
+
     def _start_job(self, job_id: str, script_path: str, args: Dict[str, Any], job_dir: Path) -> None:
         def run_job() -> None:
             metadata = self._load_metadata(job_id) or {}
