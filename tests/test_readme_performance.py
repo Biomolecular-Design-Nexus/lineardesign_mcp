@@ -54,3 +54,30 @@ def test_performance_block_states_its_measurement_basis():
     block = (ROOT / "README.md").read_text().split("### Performance Estimates", 1)[1]
     head = block[:400].lower()
     assert "measured" in head and ("end-to-end" in head or "startup" in head)
+
+
+def _tool_table_runtimes():
+    readme = (ROOT / "README.md").read_text()
+    rows = {}
+    for tool, value in re.findall(r"\| `([a-z_]+)` \|[^|]*\| ~([0-9.]+)s[^|]*\|", readme):
+        rows[tool] = float(value)
+    return rows
+
+
+def _estimate_block():
+    block = (ROOT / "README.md").read_text().split("### Performance Estimates", 1)[1]
+    single = float(re.search(r"Single optimization:\s*~([0-9.]+)s", block).group(1))
+    lam = float(re.search(r"Lambda tuning:\s*~([0-9.]+)s", block).group(1))
+    codon = float(re.search(r"Codon optimization:\s*~([0-9.]+)s", block).group(1))
+    per_sec = float(re.search(r"Batch processing:\s*~([0-9.]+) sequences/second", block).group(1))
+    return {"optimize_single_sequence": single, "optimize_lambda_tuning": lam,
+            "optimize_codon_usage": codon, "batch_per_seq": 1.0 / per_sec}
+
+
+def test_tool_table_runtimes_agree_with_the_estimate_block():
+    table = _tool_table_runtimes()
+    est = _estimate_block()
+    assert table["optimize_single_sequence"] == est["optimize_single_sequence"]
+    assert table["optimize_lambda_tuning"] == est["optimize_lambda_tuning"]
+    assert table["optimize_codon_usage"] == est["optimize_codon_usage"]
+    assert abs(table["batch_process_small"] - est["batch_per_seq"]) <= 0.011

@@ -160,9 +160,9 @@ Perfect for interactive use and immediate results:
 | Tool | Description | Runtime | Best For |
 |------|-------------|---------|----------|
 | `optimize_single_sequence` | Single protein optimization | ~0.06s | Interactive optimization |
-| `optimize_lambda_tuning` | Lambda parameter tuning | ~0.045s/λ | Parameter exploration |
-| `optimize_codon_usage` | Organism-specific optimization | ~0.05s/org | Species comparison |
-| `batch_process_small` | Small batch processing | ~0.046s/seq | <100 sequences |
+| `optimize_lambda_tuning` | Lambda parameter tuning | ~0.033s/seq/λ | Parameter exploration |
+| `optimize_codon_usage` | Organism-specific optimization | ~0.04s/seq/org | Species comparison |
+| `batch_process_small` | Small batch processing | ~0.05s/seq | <100 sequences |
 
 ### ⏱️ Background Jobs (Submit API)
 For large datasets and comprehensive analysis:
