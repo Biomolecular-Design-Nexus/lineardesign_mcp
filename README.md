@@ -203,10 +203,14 @@ Use optimize_single_sequence with input_data="MNDTEAI" and verbose true
 **Returns**: Immediate mRNA optimization results
 ```json
 {
+  "status": "success",
   "result": {
-    "mRNA": "AUGAACGAUACGGAGGCGAUC",
-    "MFE": -1.1,
-    "CAI": 0.695
+    "mrna_sequence": "AUGAACGAUACGGAGGCGAUC",
+    "mrna_structure": "......(((.((....)))))",
+    "folding_free_energy": -1.1,
+    "energy_units": "kcal/mol",
+    "cai": 0.695,
+    "input_protein": "MNDTEAI"
   }
 }
 ```
