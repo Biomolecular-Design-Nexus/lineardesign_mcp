@@ -73,6 +73,26 @@ def calculate_structure_metrics(structure: str) -> Dict[str, Any]:
 
     return metrics
 
+def flatten_config(config: Dict[str, Any]) -> Dict[str, Any]:
+    """Flatten nested config sections into a single level.
+
+    ``configs/*.json`` group settings under section keys such as
+    ``sequence_validation.valid_amino_acids`` or ``output.include_runtime``.
+    The scripts merge config at the top level, so flattening the sections lets
+    those documented keys actually take effect (BUG-I). Keys starting with
+    ``_`` (``_description``, ``_source``) are dropped.
+    """
+    flat: Dict[str, Any] = {}
+    for key, value in config.items():
+        if isinstance(key, str) and key.startswith("_"):
+            continue
+        if isinstance(value, dict):
+            flat.update(flatten_config(value))
+        else:
+            flat[key] = value
+    return flat
+
+
 def merge_configs(*configs) -> Dict[str, Any]:
     """
     Merge multiple configuration dictionaries.

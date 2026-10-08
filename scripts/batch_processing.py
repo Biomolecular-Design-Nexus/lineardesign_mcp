@@ -508,8 +508,9 @@ def main():
     # Load config if provided
     config = None
     if args.config:
+        from lib.utils import flatten_config
         with open(args.config) as f:
-            config = json.load(f)
+            config = flatten_config(json.load(f))
 
     # Prepare arguments
     kwargs = {

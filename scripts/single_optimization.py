@@ -252,8 +252,9 @@ def main():
     config = None
     if args.config:
         import json
+        from lib.utils import flatten_config
         with open(args.config) as f:
-            config = json.load(f)
+            config = flatten_config(json.load(f))
 
     # Prepare arguments
     kwargs = {
