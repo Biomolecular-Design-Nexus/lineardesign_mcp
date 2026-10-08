@@ -152,7 +152,7 @@ fastmcp install claude-code src/server.py
 
 **Development Mode**:
 ```bash
-fastmcp dev src/server.py
+fastmcp dev inspector src/server.py
 ```
 
 ### Testing Verified ✅

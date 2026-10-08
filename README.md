@@ -65,14 +65,14 @@ pip install -r requirements.txt   # fastmcp
 
 **Step 2: Start MCP Server**
 ```bash
-# Development mode with hot reload
-fastmcp dev src/server.py
+# Development mode with the MCP Inspector (hot reload)
+fastmcp dev inspector src/server.py
 
 # Production mode
 python src/server.py
 
-# Test with MCP inspector
-npx @anthropic/mcp-inspector src/server.py
+# Inspect the server and list its tools
+fastmcp inspect src/server.py
 ```
 
 ## Usage
@@ -433,7 +433,7 @@ claude mcp add LinearDesign -- $(which python) $(pwd)/src/server.py
 claude mcp list
 
 # Test in isolation
-fastmcp dev src/server.py
+fastmcp dev inspector src/server.py
 ```
 
 #### Permission Errors
@@ -464,7 +464,7 @@ mkdir -p jobs && chmod 755 jobs
 #### MCP Server Not Connecting
 1. Verify Python path: `which python`
 2. Check server imports: `python -c "from src.server import mcp"`
-3. Test server startup: `fastmcp dev src/server.py`
+3. Test server startup: `fastmcp dev inspector src/server.py`
 4. Check Claude Code logs for detailed errors
 
 #### Tool Calls Failing

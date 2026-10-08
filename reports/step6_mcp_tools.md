@@ -491,13 +491,13 @@ mamba activate ./env  # or: conda activate ./env
 ### Server Startup
 ```bash
 # Development mode
-fastmcp dev src/server.py
+fastmcp dev inspector src/server.py
 
 # Production mode
 python src/server.py
 
 # With MCP inspector (testing)
-npx @anthropic/mcp-inspector src/server.py
+fastmcp inspect src/server.py
 ```
 
 ### Claude Desktop Integration
