@@ -39,8 +39,8 @@ try:
     from codon_usage_optimization import run_codon_usage_optimization
     from batch_processing import run_batch_processing
 except ImportError as e:
-    print(f"Warning: Failed to import scripts: {e}")
-    print("Make sure scripts are available in the scripts/ directory")
+    print(f"Warning: Failed to import scripts: {e}", file=sys.stderr)
+    print("Make sure scripts are available in the scripts/ directory", file=sys.stderr)
 
 # Create MCP server
 mcp = FastMCP("LinearDesign")
@@ -656,20 +656,15 @@ def get_example_data() -> dict:
 # ==============================================================================
 
 if __name__ == "__main__":
-    print("🧬 Starting LinearDesign MCP Server...")
-    print(f"📁 Scripts directory: {SCRIPTS_DIR}")
-    # Count the tools that were registered
-    tool_count = 0
+    print("🧬 Starting LinearDesign MCP Server...", file=sys.stderr)
+    print(f"📁 Scripts directory: {SCRIPTS_DIR}", file=sys.stderr)
+    # Count the tools that were registered (FastMCP 4.x exposes list_tools()).
+    tool_count = "unknown"
     try:
-        # Try to count tools using different attributes
-        if hasattr(mcp, '_tools'):
-            tool_count = len(mcp._tools)
-        elif hasattr(mcp, 'tools'):
-            tool_count = len(mcp.tools)
-        else:
-            tool_count = "unknown"
-    except:
-        tool_count = "unknown"
+        import asyncio
+        tool_count = len(asyncio.run(mcp.list_tools()))
+    except Exception as exc:  # noqa: BLE001 - keep the banner non-fatal
+        print(f" Warning: could not count tools: {exc}", file=sys.stderr)
 
-    print(f"📋 Available tools: {tool_count}")
+    print(f"📋 Available tools: {tool_count}", file=sys.stderr)
     mcp.run()
