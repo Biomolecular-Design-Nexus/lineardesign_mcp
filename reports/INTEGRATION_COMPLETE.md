@@ -45,7 +45,7 @@ The LinearDesign MCP server has been successfully tested and validated for produ
 
 ```bash
 # From the lineardesign_mcp directory:
-claude mcp add LinearDesign -- /home/xux/miniforge3/envs/nucleic-mcp/bin/python /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/lineardesign_mcp/src/server.py
+claude mcp add LinearDesign -- /path/to/env/bin/python /path/to/lineardesign_mcp/src/server.py
 
 # Verify:
 claude mcp list  # Should show "✓ Connected"

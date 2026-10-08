@@ -4,9 +4,9 @@
 - **Test Date**: 2025-12-24
 - **Server Name**: LinearDesign
 - **Server Path**: `src/server.py`
-- **Environment**: conda environment at `/home/xux/miniforge3/envs/nucleic-mcp`
-- **Python**: `/home/xux/miniforge3/envs/nucleic-mcp/bin/python`
-- **Project Root**: `/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/lineardesign_mcp`
+- **Environment**: conda environment at `/path/to/env`
+- **Python**: `/path/to/env/bin/python`
+- **Project Root**: `/path/to/lineardesign_mcp`
 
 ## Test Results Summary
 

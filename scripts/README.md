@@ -37,7 +37,7 @@ python scripts/codon_usage_optimization.py --protein MNDTEAI --organism yeast --
 python scripts/batch_processing.py --input examples/data/test_sequences.fasta --format csv --output results/batch.csv
 
 # With custom config
-python scripts/single_optimization.py --input FILE --output FILE --config configs/custom.json
+python scripts/single_optimization.py --input FILE --output FILE --config configs/single_optimization_config.json
 ```
 
 ## Shared Library
