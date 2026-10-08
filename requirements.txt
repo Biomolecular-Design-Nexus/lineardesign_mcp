@@ -1,0 +1,8 @@
+# Runtime dependencies for the LinearDesign MCP server (Python 3.10).
+fastmcp>=4.0,<5
+
+# The upstream LinearDesign toolchain is NOT installable from PyPI. A working
+# install also needs, alongside this checkout:
+#   - python2 (+ gflags, six) to run repo/LinearDesign/lineardesign
+#   - repo/LinearDesign/bin/LinearDesign_2D, compiled from the vendor source
+#     (run `make` inside repo/LinearDesign with g++/make available)

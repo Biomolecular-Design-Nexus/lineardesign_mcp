@@ -38,22 +38,29 @@ Provides both synchronous (fast) and asynchronous (background) APIs for protein-
 
 ### Prerequisites
 - **Mamba/Conda**: Package management (mamba preferred)
-- **Python 3.10**: Main runtime environment
-- **LinearDesign Binary**: Core optimization algorithm (C++)
+- **Python 3.10**: Runs the MCP server and the `scripts/*.py` entry points
+- **Python 2.7** with `gflags` and `six`: runs the upstream `lineardesign` wrapper
+- **LinearDesign binary**: the compiled C++ core at
+  `repo/LinearDesign/bin/LinearDesign_2D`
+- **Build toolchain** (`make`, `g++`): only needed to compile the binary from the
+  upstream source
 
 ### Installation
 
 **Step 1: Environment Setup**
 ```bash
-# Navigate to the MCP directory
-cd /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/lineardesign_mcp
+# Navigate to the MCP directory (adjust to your checkout path)
+cd /path/to/lineardesign_mcp
 
 # Activate the environment (mamba preferred)
 mamba activate ./env  # or: conda activate ./env
 
-# Dependencies are pre-installed:
-# - fastmcp, loguru (MCP server dependencies)
-# - All LinearDesign scripts and configs ready
+# Install the MCP server dependency
+pip install -r requirements.txt   # fastmcp
+
+# The upstream algorithm is not on PyPI. Provide and build it:
+#   python2 + gflags + six  ->  repo/LinearDesign/lineardesign (wrapper)
+#   make (g++/make)         ->  repo/LinearDesign/bin/LinearDesign_2D
 ```
 
 **Step 2: Start MCP Server**
@@ -382,7 +389,7 @@ python --version
 python -c "from src.server import mcp"
 
 # Check dependencies
-pip list | grep -E "fastmcp|loguru"
+pip list | grep -E "fastmcp"
 ```
 
 #### Tools Not Found
