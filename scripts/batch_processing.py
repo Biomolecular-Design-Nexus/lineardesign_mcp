@@ -49,6 +49,21 @@ DEFAULT_CONFIG = {
 # ==============================================================================
 # Core Function (main logic extracted from use case)
 # ==============================================================================
+def _resolve_lambda_values(config: Dict[str, Any]) -> List[float]:
+    """Return the lambda values to run: a swept range, else the single lambda."""
+    rng = config.get("lambda_range")
+    if not rng:
+        return [float(config.get("lambda_value", 0.0))]
+    start, stop, step = (float(x) for x in rng)
+    if step <= 0:
+        raise ValueError("lambda_range step must be positive")
+    values, value = [], start
+    while value <= stop + 1e-9:
+        values.append(round(value, 10))
+        value += step
+    return values or [float(config.get("lambda_value", 0.0))]
+
+
 def run_batch_processing(
     input_data: Union[str, Path, List[str]],
     output_file: Optional[Union[str, Path]] = None,
@@ -89,16 +104,23 @@ def run_batch_processing(
     print(f"Processing {len(sequences)} sequences...")
     start_time = time.time()
 
-    # Process sequences in batches
+    # Process sequences in batches, sweeping lambda values when requested.
     all_results = []
     batch_size = config['batch_size']
+    lambda_values = _resolve_lambda_values(config)
+    if len(lambda_values) > 1:
+        print(f"Sweeping lambda values: {lambda_values}")
 
-    for i in range(0, len(sequences), batch_size):
-        batch = sequences[i:i+batch_size]
-        print(f"Processing batch {i//batch_size + 1}/{(len(sequences) + batch_size - 1)//batch_size}")
+    for lam in lambda_values:
+        config['lambda_value'] = lam
+        for i in range(0, len(sequences), batch_size):
+            batch = sequences[i:i+batch_size]
+            print(f"Processing batch {i//batch_size + 1}/{(len(sequences) + batch_size - 1)//batch_size}")
 
-        batch_results = _run_lineardesign_batch(batch, config)
-        all_results.extend(batch_results)
+            batch_results = _run_lineardesign_batch(batch, config)
+            for record in batch_results:
+                record.setdefault('lambda', lam)
+            all_results.extend(batch_results)
 
     total_time = time.time() - start_time
 
@@ -484,6 +506,10 @@ def main():
     # Processing options
     parser.add_argument('--lambda', type=float, default=0.0,
                         help='Lambda parameter value (default: 0.0)')
+    parser.add_argument('--lambda-range', nargs=3, type=float, metavar=('START', 'STOP', 'STEP'),
+                        help='Sweep a lambda range (used with --comprehensive)')
+    parser.add_argument('--comprehensive', action='store_true',
+                        help='Run every lambda in --lambda-range and save all output formats')
     parser.add_argument('--batch-size', type=int, default=100,
                         help='Number of sequences to process per batch (default: 100)')
 
@@ -517,9 +543,13 @@ def main():
         'repo_path': args.repo_path,
         'lambda_value': getattr(args, 'lambda'),
         'batch_size': args.batch_size,
-        'format': args.format,
+        'format': 'all' if args.comprehensive else args.format,
         'verbose': args.verbose
     }
+    if args.comprehensive:
+        kwargs['comprehensive'] = True
+    if args.lambda_range:
+        kwargs['lambda_range'] = args.lambda_range
 
     try:
         # Run batch processing

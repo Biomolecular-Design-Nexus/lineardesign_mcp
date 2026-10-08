@@ -373,6 +373,8 @@ def main():
     output_group = parser.add_mutually_exclusive_group()
     output_group.add_argument('--output', '-o', type=str,
                         help='Output CSV file to save results')
+    parser.add_argument('--verbose', '-v', action='store_true',
+                        help='Print detailed output including runtime')
     output_group.add_argument('--output-dir', type=str,
                         help='Directory for results (default file: lambda_optimization_results.csv)')
     parser.add_argument('--config', '-c', help='Config file (JSON)')
@@ -390,7 +392,7 @@ def main():
             config = flatten_config(json.load(f))
 
     # Prepare arguments
-    kwargs = {'repo_path': args.repo_path}
+    kwargs = {'repo_path': args.repo_path, 'verbose': args.verbose}
 
     if args.sequences:
         kwargs['sequences'] = args.sequences

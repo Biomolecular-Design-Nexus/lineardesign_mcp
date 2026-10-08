@@ -146,7 +146,17 @@ def _parse_input_sequences(input_data: Union[str, Path, List[str]], kwargs: Dict
 
 def _determine_organisms_and_tables(config: Dict[str, Any], kwargs: Dict[str, Any]) -> Tuple[List[str], List[str]]:
     """Determine which organisms and codon tables to use."""
-    if kwargs.get('compare_organisms'):
+    if kwargs.get('organisms'):
+        # Explicit organism list from the CLI / submit tool
+        organisms = list(kwargs['organisms'])
+        missing = [org for org in organisms if org not in config['codon_table_map']]
+        if missing:
+            raise ValueError(
+                f"Unsupported organism(s): {missing}. "
+                f"Supported: {list(config['codon_table_map'].keys())}"
+            )
+        codon_tables = [config['codon_table_map'][org] for org in organisms]
+    elif kwargs.get('compare_organisms'):
         # Compare all supported organisms
         organisms = list(config['codon_table_map'].keys())
         codon_tables = [config['codon_table_map'][org] for org in organisms]
@@ -388,11 +398,15 @@ def main():
                            help='Path to custom codon usage frequency table (CSV)')
     codon_group.add_argument('--compare-organisms', action='store_true',
                            help='Compare optimization across different organisms')
+    codon_group.add_argument('--organisms', type=str,
+                           help='Comma-separated organisms to compare (e.g. human,yeast)')
 
     # Output and config options
     output_group = parser.add_mutually_exclusive_group()
     output_group.add_argument('--output', '-o', type=str,
                         help='Output file to save results')
+    parser.add_argument('--verbose', '-v', action='store_true',
+                        help='Print detailed output including runtime')
     output_group.add_argument('--output-dir', type=str,
                         help='Directory for results (default file: codon_usage_optimization_results.txt)')
     parser.add_argument('--config', '-c', help='Config file (JSON)')
@@ -414,7 +428,8 @@ def main():
     # Prepare arguments
     kwargs = {
         'repo_path': args.repo_path,
-        'lambda_value': getattr(args, 'lambda')  # Handle 'lambda' keyword
+        'lambda_value': getattr(args, 'lambda'),  # Handle 'lambda' keyword
+        'verbose': args.verbose
     }
 
     if args.protein:
@@ -427,6 +442,8 @@ def main():
         kwargs['organism'] = args.organism
     elif args.codon_table:
         kwargs['codon_table'] = args.codon_table
+    elif args.organisms:
+        kwargs['organisms'] = [o.strip() for o in args.organisms.split(',') if o.strip()]
     elif args.compare_organisms:
         kwargs['compare_organisms'] = True
     else:

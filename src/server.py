@@ -427,7 +427,6 @@ def submit_codon_optimization(
 
     args = {
         "input" if not protein else "protein": protein or input_data,
-        "compare_organisms": True,
         "organisms": ",".join(organisms),
         "output_dir": output_dir,
         "verbose": True
@@ -491,7 +490,6 @@ def submit_batch_processing(
 def submit_comprehensive_analysis(
     input_data: str,
     lambda_range: List[float] = [0, 5, 1],
-    organisms: List[str] = ["human", "yeast"],
     output_dir: Optional[str] = None,
     job_name: Optional[str] = None
 ) -> dict:
@@ -505,8 +503,7 @@ def submit_comprehensive_analysis(
 
     Args:
         input_data: FASTA file path containing sequences to analyze
-        lambda_range: Lambda values to test [start, stop, step]
-        organisms: List of organisms for codon optimization
+        lambda_range: Lambda values to sweep [start, stop, step]
         output_dir: Directory to save all outputs
         job_name: Optional name for the comprehensive job
 
@@ -515,14 +512,12 @@ def submit_comprehensive_analysis(
     """
     script_path = str(SCRIPTS_DIR / "batch_processing.py")
 
-    # Build comprehensive args
+    # Build comprehensive args (batch pipeline: lambda sweep + all formats).
     lambda_str = ",".join(map(str, lambda_range))
-    org_str = ",".join(organisms)
 
     args = {
         "input": input_data,
         "lambda_range": lambda_str,
-        "organisms": org_str,
         "format": "all",
         "comprehensive": True,
         "output_dir": output_dir,
