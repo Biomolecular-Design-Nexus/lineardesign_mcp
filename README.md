@@ -400,7 +400,7 @@ import sys, asyncio
 sys.path.insert(0, '.')
 from src.server import mcp
 async def show_tools():
-    tools = await mcp.get_tools()
+    tools = await mcp.list_tools()
     print(f'Found {len(tools)} tools:')
     for name in tools:
         print(f'  - {name}')

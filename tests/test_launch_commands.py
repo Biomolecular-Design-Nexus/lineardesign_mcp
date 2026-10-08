@@ -31,3 +31,15 @@ def test_docs_use_a_valid_fastmcp_command():
 def test_docs_do_not_reference_the_removed_anthropic_inspector_package():
     for doc in ["README.md", "reports/step6_mcp_tools.md"]:
         assert "@anthropic/mcp-inspector" not in (ROOT / doc).read_text(), doc
+
+
+def test_documented_tool_listing_api_exists():
+    import asyncio
+
+    import server  # noqa: E402 - path prepared by conftest
+
+    tools = asyncio.run(server.mcp.list_tools())
+    assert len(tools) == 16
+    readme = (ROOT / "README.md").read_text()
+    assert "mcp.get_tools()" not in readme, "README still uses the removed FastMCP 3.x get_tools()"
+    assert "mcp.list_tools()" in readme
