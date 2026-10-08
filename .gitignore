@@ -20,3 +20,6 @@ output/
 test_output/
 logs/
 test_results/
+# local, non-shipped tooling (present in the working copy only)
+/env_py2/
+/external_tests/
