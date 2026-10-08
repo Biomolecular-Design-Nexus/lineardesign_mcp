@@ -96,7 +96,7 @@ python examples/use_case_4_batch_processing.py --input examples/data/multiple_pr
 
 2. **Compare stability vs codon optimization**:
    ```bash
-   python examples/use_case_2_lambda_optimization.py --protein MNDTEAI --lambda-range 0 3 0.5
+   python examples/use_case_2_lambda_optimization.py --sequences MNDTEAI --lambda-range 0 3 0.5
    ```
 
 3. **Organism-specific optimization**:
