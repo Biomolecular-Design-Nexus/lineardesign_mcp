@@ -322,8 +322,7 @@ The server provides structured error responses:
 ```json
 {
   "status": "error",
-  "error": "File not found: sequences.fasta",
-  "error_type": "FileNotFoundError"
+  "error": "File not found: sequences.fasta"
 }
 ```
 
