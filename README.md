@@ -24,7 +24,7 @@ Provides both synchronous (fast) and asynchronous (background) APIs for protein-
 - **Submit Tools**: Background jobs for large datasets with progress tracking
 
 🔬 **Optimization Capabilities**
-- Single sequence optimization (~0.003s per sequence)
+- Single sequence optimization (~0.06s per sequence end-to-end)
 - Lambda parameter tuning for MFE vs CAI balance
 - Multi-organism codon optimization (human, yeast, E.coli, mouse)
 - High-throughput batch processing (21+ sequences/second)
@@ -159,7 +159,7 @@ Perfect for interactive use and immediate results:
 
 | Tool | Description | Runtime | Best For |
 |------|-------------|---------|----------|
-| `optimize_single_sequence` | Single protein optimization | ~0.003s | Interactive optimization |
+| `optimize_single_sequence` | Single protein optimization | ~0.06s | Interactive optimization |
 | `optimize_lambda_tuning` | Lambda parameter tuning | ~0.045s/λ | Parameter exploration |
 | `optimize_codon_usage` | Organism-specific optimization | ~0.05s/org | Species comparison |
 | `batch_process_small` | Small batch processing | ~0.046s/seq | <100 sequences |
@@ -308,11 +308,17 @@ ls -la @examples/data/
 - **Long-running tasks**: Expected >30 seconds
 
 ### Performance Estimates
+
+Measured end-to-end on this checkout (CPU-only, `./env`, median of 3 runs;
+each call includes the Python 2 wrapper startup, so single/few-sequence
+figures are startup-dominated). Re-measure with
+`./env/bin/python tests/perf_smoke.py`.
+
 ```
-Single optimization:    ~0.003s per sequence
-Lambda tuning:         ~0.045s per sequence per lambda
-Codon optimization:    ~0.05s per sequence per organism
-Batch processing:      ~21.65 sequences/second (with analysis)
+Single optimization:    ~0.06s per sequence
+Lambda tuning:         ~0.033s per sequence per lambda
+Codon optimization:    ~0.04s per sequence per organism
+Batch processing:      ~20 sequences/second (2-sequence fixture)
 ```
 
 ## Error Handling
