@@ -339,6 +339,15 @@ def _format_single_lambda_results(results: List[Dict[str, Any]]) -> str:
 # ==============================================================================
 # CLI Interface
 # ==============================================================================
+def resolve_output_target(args, default_filename):
+    """Return the output file path for --output / --output-dir (mutually exclusive)."""
+    if getattr(args, "output_dir", None):
+        out_dir = Path(args.output_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        return str(out_dir / default_filename)
+    return args.output
+
+
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__,
@@ -361,8 +370,11 @@ def main():
                              help='Lambda range: start stop step')
 
     # Output and config options
-    parser.add_argument('--output', '-o', type=str,
+    output_group = parser.add_mutually_exclusive_group()
+    output_group.add_argument('--output', '-o', type=str,
                         help='Output CSV file to save results')
+    output_group.add_argument('--output-dir', type=str,
+                        help='Directory for results (default file: lambda_optimization_results.csv)')
     parser.add_argument('--config', '-c', help='Config file (JSON)')
     parser.add_argument('--repo-path', type=str, default='repo/LinearDesign',
                         help='Path to LinearDesign repository')
@@ -394,7 +406,7 @@ def main():
         # Run optimization
         result = run_lambda_optimization(
             input_data=input_data,
-            output_file=args.output,
+            output_file=resolve_output_target(args, 'lambda_optimization_results.csv'),
             config=config,
             **kwargs
         )

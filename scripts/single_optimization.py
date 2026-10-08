@@ -212,6 +212,15 @@ def _format_optimization_results(results: Dict[str, Any]) -> str:
 # ==============================================================================
 # CLI Interface
 # ==============================================================================
+def resolve_output_target(args, default_filename):
+    """Return the output file path for --output / --output-dir (mutually exclusive)."""
+    if getattr(args, "output_dir", None):
+        out_dir = Path(args.output_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        return str(out_dir / default_filename)
+    return args.output
+
+
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__,
@@ -226,8 +235,11 @@ def main():
                            help='Input file containing protein sequence')
 
     # Output and config options
-    parser.add_argument('--output', '-o', type=str,
+    output_group = parser.add_mutually_exclusive_group()
+    output_group.add_argument('--output', '-o', type=str,
                         help='Output file to save results')
+    output_group.add_argument('--output-dir', type=str,
+                        help='Directory for results (default file: single_optimization_results.txt)')
     parser.add_argument('--config', '-c', help='Config file (JSON)')
     parser.add_argument('--verbose', '-v', action='store_true',
                         help='Print detailed output including runtime')
@@ -259,7 +271,7 @@ def main():
         # Run optimization
         result = run_single_optimization(
             input_data=input_data,
-            output_file=args.output,
+            output_file=resolve_output_target(args, 'single_optimization_results.txt'),
             config=config,
             **kwargs
         )

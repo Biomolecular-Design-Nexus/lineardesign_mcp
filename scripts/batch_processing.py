@@ -462,6 +462,15 @@ def _save_json_output(results: List[Dict[str, Any]], statistics_data: Dict[str, 
 # ==============================================================================
 # CLI Interface
 # ==============================================================================
+def resolve_output_target(args, default_filename):
+    """Return the output file path for --output / --output-dir (mutually exclusive)."""
+    if getattr(args, "output_dir", None):
+        out_dir = Path(args.output_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        return str(out_dir / default_filename)
+    return args.output
+
+
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__,
@@ -479,8 +488,11 @@ def main():
                         help='Number of sequences to process per batch (default: 100)')
 
     # Output options
-    parser.add_argument('--output', '-o', type=str,
+    output_group = parser.add_mutually_exclusive_group()
+    output_group.add_argument('--output', '-o', type=str,
                         help='Output file or directory to save results')
+    output_group.add_argument('--output-dir', type=str,
+                        help='Directory for results (batch_results.{csv,json,txt})')
     parser.add_argument('--format', type=str, choices=['csv', 'json', 'text', 'all'],
                         default='text', help='Output format (default: text)')
 
@@ -512,7 +524,7 @@ def main():
         # Run batch processing
         result = run_batch_processing(
             input_data=args.input,
-            output_file=args.output,
+            output_file=args.output_dir or args.output,
             config=config,
             **kwargs
         )
