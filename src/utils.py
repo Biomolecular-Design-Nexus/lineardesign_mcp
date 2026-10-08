@@ -6,9 +6,26 @@ Provides shared functions for error handling, validation, and data processing.
 """
 
 import os
+import shutil
 import sys
 from pathlib import Path
 from typing import Optional, Dict, Any, List, Union
+
+
+def resolve_lineardesign_chain(mcp_root: Optional[Path] = None) -> Dict[str, Any]:
+    """Resolve the real LinearDesign execution chain.
+
+    The optimisation scripts shell out to ``python2 <wrapper>``; the wrapper
+    runs ``repo/LinearDesign/bin/LinearDesign_2D``. There is no file called
+    ``repo/LinearDesign/LinearDesign`` (the path older code probed for).
+    """
+    root = Path(mcp_root) if mcp_root else Path(__file__).parent.parent
+    repo = root / "repo" / "LinearDesign"
+    return {
+        "python2": shutil.which("python2") or shutil.which("python2.7"),
+        "wrapper": repo / "lineardesign",
+        "binary": repo / "bin" / "LinearDesign_2D",
+    }
 
 
 def setup_environment() -> bool:
@@ -28,12 +45,13 @@ def setup_environment() -> bool:
             sys.path.insert(0, str(scripts_dir))
             sys.path.insert(0, str(scripts_dir / "lib"))
 
-        # Check for LinearDesign binary
-        repo_dir = mcp_root / "repo"
-        lineardesign_binary = repo_dir / "LinearDesign" / "LinearDesign"
-
-        if not lineardesign_binary.exists():
-            print(f"Warning: LinearDesign binary not found at {lineardesign_binary}")
+        # Check for the real LinearDesign execution chain
+        chain = resolve_lineardesign_chain(mcp_root)
+        missing = [name for name in ("python2", "wrapper", "binary") if not chain.get(name)
+                   or not Path(chain[name]).exists()]
+        if missing:
+            print(f"Warning: LinearDesign chain incomplete (missing: {', '.join(missing)}); "
+                  f"looked for {chain['wrapper']} and {chain['binary']}")
             return False
 
         return True
@@ -282,53 +300,45 @@ def count_sequences_in_file(file_path: str) -> int:
 
 def check_lineardesign_binary() -> Dict[str, Any]:
     """
-    Check if LinearDesign binary is available and functional.
+    Check whether the LinearDesign execution chain is available and functional.
 
     Returns:
-        Dictionary with binary status information
+        Dictionary with availability, the resolved python2/wrapper/binary
+        paths, and whether python2 can import the wrapper's gflags dependency.
     """
-    mcp_root = Path(__file__).parent.parent
-    binary_path = mcp_root / "repo" / "LinearDesign" / "LinearDesign"
+    chain = resolve_lineardesign_chain()
+    wrapper, binary = chain["wrapper"], chain["binary"]
+    resolved = {
+        "available": True,
+        "functional": False,
+        "python2": chain["python2"],
+        "wrapper": str(wrapper),
+        "binary": str(binary),
+        "path": str(binary),
+    }
 
-    if not binary_path.exists():
-        return {
-            "available": False,
-            "error": f"Binary not found at {binary_path}",
-            "path": str(binary_path)
-        }
+    if not chain["python2"]:
+        return {**resolved, "available": False, "error": "python2 interpreter not found on PATH"}
+    if not wrapper.exists():
+        return {**resolved, "available": False, "error": f"Wrapper not found at {wrapper}"}
+    if not binary.exists():
+        return {**resolved, "available": False, "error": f"Binary not found at {binary}"}
+    if not os.access(binary, os.X_OK):
+        return {**resolved, "available": False, "error": "Binary exists but is not executable"}
 
-    # Check if binary is executable
-    if not os.access(binary_path, os.X_OK):
-        return {
-            "available": False,
-            "error": "Binary exists but is not executable",
-            "path": str(binary_path)
-        }
-
-    # Try to run binary with help flag to verify it works
+    import subprocess
     try:
-        import subprocess
-        result = subprocess.run(
-            [str(binary_path), "--help"],
-            capture_output=True,
-            text=True,
-            timeout=5
+        probe = subprocess.run(
+            [chain["python2"], "-c", "import gflags"],
+            capture_output=True, text=True, timeout=10,
         )
+    except Exception as exc:  # noqa: BLE001 - surface any probe failure
+        return {**resolved, "error": f"python2 probe failed: {exc}"}
 
-        return {
-            "available": True,
-            "path": str(binary_path),
-            "version_info": result.stdout[:200] if result.stdout else "No version info",
-            "functional": True
-        }
+    if probe.returncode != 0:
+        return {**resolved, "error": f"python2 cannot import gflags: {probe.stderr.strip()[:200]}"}
 
-    except Exception as e:
-        return {
-            "available": True,
-            "path": str(binary_path),
-            "functional": False,
-            "error": f"Binary test failed: {e}"
-        }
+    return {**resolved, "functional": True, "version_info": "python2 wrapper + LinearDesign_2D"}
 
 
 def get_server_info() -> Dict[str, Any]:
