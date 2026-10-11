@@ -27,3 +27,12 @@ def test_license_section_does_not_dangle():
     if re.search(r"\blicense\b", section) and not (ROOT / "LICENSE").exists():
         # referencing a licence file is only allowed if the file exists
         assert "no separate licence file" in section or "license.txt" in section
+
+
+def test_license_file_exists_and_is_referenced():
+    """The repo now ships a LICENSE file; the README must point at it."""
+    license_file = ROOT / "LICENSE"
+    assert license_file.is_file()
+    text = license_file.read_text()
+    assert "academic" in text and "commercial" in text and "Redistribution" in text
+    assert (ROOT / "README.md").read_text().split("## License", 1)[1].split("\n## ", 1)[0].count("LICENSE") >= 1

@@ -580,9 +580,9 @@ Please also credit this MCP wrapper and its repository when you use it.
 
 ## License
 
-This repository provides the MCP wrapper; the LinearDesign algorithm and its
-C++/Python sources are **not** redistributed here. Their upstream licence
-governs use of the algorithm:
+See [`LICENSE`](LICENSE) for the full terms. In short: this repository provides
+the MCP wrapper; the LinearDesign algorithm and its C++/Python sources are
+**not** redistributed here and remain under the upstream licence:
 
 - free for academic, non-profit and research use;
 - commercial use requires contacting the lead corresponding author;
@@ -590,8 +590,7 @@ governs use of the algorithm:
   explicit written permission from the lead corresponding author.
 
 The upstream licence text ships with the LinearDesign source
-(`repo/LinearDesign/license.txt` in a full checkout). No separate licence file
-is provided for this wrapper.
+(`repo/LinearDesign/license.txt` in a full checkout).
 
 ## Support
 

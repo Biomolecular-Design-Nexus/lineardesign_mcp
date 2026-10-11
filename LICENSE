@@ -1,0 +1,37 @@
+lineardesign_mcp — license notice
+=================================
+
+This repository contains the MCP wrapper around the LinearDesign algorithm.
+The LinearDesign algorithm and its C++/Python sources are **not** part of this
+repository and are not redistributed here; they remain governed by the upstream
+license reproduced below.
+
+Upstream license (LinearDesign; ships as repo/LinearDesign/license.txt in a
+full checkout):
+
+    The LinearDesign code is freely accessible to all interested parties.
+    It is free for academic, non-profit, and research use, and can be licensed
+    for commercial use.
+
+    To use this software for the development of a commercial product, including
+    but not limited to software, service, or pharmaceuticals, please contact
+    the lead corresponding author.
+
+    Redistribution of the code with or without modification is not permitted
+    without explicit written permission by the lead corresponding author.
+
+The wrapper source in this repository is provided under the same terms:
+
+  * free for academic, non-profit and research use;
+  * commercial use requires contacting the lead corresponding author of
+    LinearDesign;
+  * redistribution of the code, with or without modification, requires
+    explicit written permission from the lead corresponding author.
+
+Citation
+--------
+
+Zhang H., Zhang L., Lin A., Xu C., Li Z., Liu K., Liu B., Ma X., Zhao F.,
+Jiang H., Chen C., Shen H., Li H., Mathews D. H., Zhang Y., Huang L.
+"Algorithm for Optimized mRNA Design Improves Stability and Immunogenicity."
+Nature 621, 396-403 (2023). https://doi.org/10.1038/s41586-023-06127-z
