@@ -1,5 +1,8 @@
 # Step 7: Integration Test Results
 
+> **历史快照 / historical snapshot**：本文件记录当时的执行结果，度量与字段可能已过时；
+> 当前行为与接口以 `README.md` 和 `reports/step6_mcp_tools.md` 为准。
+
 ## Test Information
 - **Test Date**: 2025-12-24
 - **Server Name**: LinearDesign

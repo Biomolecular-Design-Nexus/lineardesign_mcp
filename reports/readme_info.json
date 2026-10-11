@@ -1,4 +1,5 @@
 {
+  "_status": "historical snapshot — superseded by README.md and reports/step6_mcp_tools.md; kept for provenance",
   "project_name": "LinearDesign MCP",
   "description": "Model Context Protocol server for mRNA optimization using LinearDesign algorithm. Provides both synchronous (fast) and asynchronous (background) APIs for protein-to-mRNA optimization with codon usage and RNA structure constraints.",
   "tools": [
@@ -77,54 +78,88 @@
     {
       "file": "single_protein.txt",
       "description": "Single test protein (MNDTEAI)",
-      "used_by": ["optimize_single_sequence", "single_optimization.py"]
+      "used_by": [
+        "optimize_single_sequence",
+        "single_optimization.py"
+      ]
     },
     {
       "file": "small_proteins.fasta",
       "description": "Small FASTA with 2 proteins",
-      "used_by": ["batch_process_small", "batch_processing.py"]
+      "used_by": [
+        "batch_process_small",
+        "batch_processing.py"
+      ]
     },
     {
       "file": "test_sequences.fasta",
       "description": "Test sequences (MPNTLACP, MLDQVNKLKYPEVSLT)",
-      "used_by": ["lambda_optimization", "submit_comprehensive_analysis"]
+      "used_by": [
+        "lambda_optimization",
+        "submit_comprehensive_analysis"
+      ]
     },
     {
       "file": "multiple_proteins.fasta",
       "description": "Multiple proteins including SARS-CoV-2 spike fragment",
-      "used_by": ["submit_batch_processing", "large batch processing"]
+      "used_by": [
+        "submit_batch_processing",
+        "large batch processing"
+      ]
     },
     {
       "file": "codon_usage_freq_table_human.csv",
       "description": "Human codon usage frequencies",
-      "used_by": ["codon_usage_optimization", "organism-specific tools"]
+      "used_by": [
+        "codon_usage_optimization",
+        "organism-specific tools"
+      ]
     },
     {
       "file": "codon_usage_freq_table_yeast.csv",
       "description": "Yeast codon usage frequencies",
-      "used_by": ["codon_usage_optimization", "organism-specific tools"]
+      "used_by": [
+        "codon_usage_optimization",
+        "organism-specific tools"
+      ]
     }
   ],
   "configs": [
     {
       "file": "single_optimization_config.json",
       "description": "Single sequence optimization parameters",
-      "parameters": {"lineardesign_binary": "path", "validation": "rules", "output": "formats"}
+      "parameters": {
+        "lineardesign_binary": "path",
+        "validation": "rules",
+        "output": "formats"
+      }
     },
     {
       "file": "lambda_optimization_config.json",
       "description": "Lambda tuning optimization parameters",
-      "parameters": {"lambda_range": "values", "comparison": "settings", "export": "formats"}
+      "parameters": {
+        "lambda_range": "values",
+        "comparison": "settings",
+        "export": "formats"
+      }
     },
     {
       "file": "codon_usage_optimization_config.json",
       "description": "Organism/codon table settings",
-      "parameters": {"organisms": "list", "codon_tables": "paths", "comparison": "settings"}
+      "parameters": {
+        "organisms": "list",
+        "codon_tables": "paths",
+        "comparison": "settings"
+      }
     },
     {
       "file": "batch_processing_config.json",
       "description": "Batch processing parameters",
-      "parameters": {"batch_size": "number", "formats": "list", "performance": "settings"}
+      "parameters": {
+        "batch_size": "number",
+        "formats": "list",
+        "performance": "settings"
+      }
     }
   ]
 }

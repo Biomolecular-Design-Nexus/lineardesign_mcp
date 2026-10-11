@@ -1,5 +1,8 @@
 # Step 3: Use Cases Report
 
+> **历史快照 / historical snapshot**：本文件记录当时的执行结果，度量与字段可能已过时；
+> 当前行为与接口以 `README.md` 和 `reports/step6_mcp_tools.md` 为准。
+
 ## Scan Information
 - **Scan Date**: 2024-12-24
 - **Filter Applied**: mRNA sequence optimization, codon optimization with structure constraints, mRNA stability prediction, translation efficiency optimization

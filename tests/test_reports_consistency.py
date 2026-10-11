@@ -52,3 +52,21 @@ def test_api_doc_organism_example_matches_the_implementation():
     for code in real["supported_organisms"]:
         assert f'"{code}"' in text, f"{code} missing from the API doc example"
     assert f'"total": {len(real["supported_organisms"])}' in text
+
+
+def _tracked_reports():
+    import subprocess
+    out = subprocess.run(["git", "ls-files", "reports/"], cwd=str(ROOT),
+                         capture_output=True, text=True).stdout.split()
+    return [ROOT / name for name in out if name.endswith((".md", ".json"))]
+
+
+def test_every_tracked_report_is_marked_historical():
+    """BUG-AS: only 4 of the reports carried the historical marker."""
+    missing = []
+    for path in _tracked_reports():
+        if path.name == "step6_mcp_tools.md":  # the current API doc
+            continue
+        if "historical snapshot" not in path.read_text():
+            missing.append(str(path.relative_to(ROOT)))
+    assert not missing, f"unmarked reports: {missing}"
