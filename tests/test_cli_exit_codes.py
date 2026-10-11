@@ -93,3 +93,28 @@ def test_aux_test_script_runs_clean():
         cwd=str(ROOT), capture_output=True, text=True, timeout=600,
     )
     assert proc.returncode == 0, proc.stdout[-2000:]
+
+
+# --- extended matrix: config/flag errors must also be non-zero ---------------
+
+EXTRA = [
+    ("single_optimization.py", ["--protein", "MNDTEAI"]),
+    ("lambda_optimization.py", ["--sequences", "MNDTEAI", "--lambda", "1"]),
+    ("codon_usage_optimization.py", ["--protein", "MNDTEAI", "--organism", "human"]),
+    ("batch_processing.py", ["--input", str(FASTA)]),
+]
+
+
+@pytest.mark.parametrize("script,ok", EXTRA, ids=[s for s, _ in EXTRA])
+def test_config_and_flag_errors_exit_non_zero(script, ok, tmp_path):
+    broken = tmp_path / "broken.json"
+    broken.write_text('{"not":"json"')
+
+    malformed = _run(script, [*ok, "--config", str(broken)])
+    assert malformed.returncode != 0, "malformed config accepted"
+
+    missing = _run(script, [*ok, "--config", str(tmp_path / "nope.json")])
+    assert missing.returncode != 0, "missing config accepted"
+
+    unknown = _run(script, [*ok, "--definitely-not-a-flag"])
+    assert unknown.returncode == 2, "unknown flag should be an argparse error"
