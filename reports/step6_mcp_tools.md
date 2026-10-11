@@ -122,25 +122,23 @@ Use optimize_single_sequence with input_data="MNDTEAI" and verbose true
 {
   "status": "success",
   "results": [
-    [
-      {
-        "sequence_id": ">seq1",
-        "input_protein": "MNDTEAI",
-        "lambda": 0.0,
-        "mrna_sequence": "AUGAACGAUACGGAGGCGAUC",
-        "mrna_structure": "(((...)))",
-        "folding_free_energy": -1.1,
-        "energy_units": "kcal/mol",
-        "cai": 0.695
-      }
-    ]
+    {
+      "sequence_id": ">seq1",
+      "input_protein": "MNDTEAI",
+      "lambda": 0.0,
+      "mrna_sequence": "AUGAACGAUACGGAGGCGAUC",
+      "mrna_structure": "(((...)))",
+      "folding_free_energy": -1.1,
+      "energy_units": "kcal/mol",
+      "cai": 0.695
+    }
   ],
   "lambda_values": [0.0]
 }
 ```
-*(`results` is grouped per lambda value, so it is a list of lists — one inner
-list per lambda. This differs from `optimize_codon_usage`/`batch_process_small`,
-which return a flat list; see the open question in the round-3 handoff.)*
+`results` is a **flat** list — one record per sequence per lambda, each record
+carrying its own `lambda` — matching `optimize_codon_usage` and
+`batch_process_small`. Filter or group by `lambda` as needed.
 
 **Example:**
 ```

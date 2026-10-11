@@ -30,3 +30,35 @@ def test_script_parser_prefers_an_explicit_range():
 
     assert _parse_lambda_values({"lambda_value": 0.0, "lambda_range": [0, 2, 1]}, {}) == [0.0, 1.0, 2.0]
     assert _parse_lambda_values({"lambda_value": 3.0}, {}) == [3.0]
+
+
+def test_results_are_a_flat_list_of_records():
+    """The payload must match the sibling tools: results is a flat list."""
+    result = server.optimize_lambda_tuning(
+        input_data="MNDTEAI,MLDQVNKLKYPEVSLT", lambda_range=[0, 2, 1]
+    )
+    assert len(result["results"]) == 6  # 2 sequences x 3 lambdas
+    assert all(isinstance(record, dict) for record in result["results"])
+    assert sorted({record["lambda"] for record in result["results"]}) == [0, 1, 2]
+
+
+def test_no_sync_tool_returns_nested_result_lists():
+    """optimize_single_sequence uses a singular `result`; the list-returning
+    tools must all give a flat list of records."""
+    single = server.optimize_single_sequence(input_data="MNDTEAI")
+    assert isinstance(single["result"], dict)
+
+    list_tools = {
+        "lambda": server.optimize_lambda_tuning(input_data="MNDTEAI", lambda_value=1.0),
+        "codon": server.optimize_codon_usage(input_data="MNDTEAI", organism="human"),
+        "batch": server.batch_process_small(
+            input_data="examples/data/small_proteins.fasta", output_format="json"
+        ),
+    }
+    for name, payload in list_tools.items():
+        records = payload["results"]
+        assert isinstance(records, list), name
+        assert records, name
+        assert not any(isinstance(record, list) for record in records), (
+            f"{name} still returns a list of lists"
+        )

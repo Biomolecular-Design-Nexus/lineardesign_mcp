@@ -67,7 +67,8 @@ def run_lambda_optimization(
 
     Returns:
         Dict containing:
-            - results: List of optimization results for all lambda values
+            - results: flat list of optimization results (one per sequence per
+              lambda value; each record carries its own ``lambda``)
             - lambda_values: List of lambda values used
             - output_file: Path to output file (if saved)
             - metadata: Execution metadata
@@ -110,8 +111,12 @@ def run_lambda_optimization(
         output_path.parent.mkdir(parents=True, exist_ok=True)
         _save_results_csv(all_results, output_path)
 
+    # Public payload: flatten to one list of results (each carries its own
+    # `lambda`); the per-lambda grouping is kept internally for formatting/CSV.
+    flat_results = [record for group in all_results for record in group]
+
     return {
-        "results": all_results,
+        "results": flat_results,
         "lambda_values": lambda_values,
         "formatted_output": formatted_output,
         "output_file": str(output_path) if output_path else None,
