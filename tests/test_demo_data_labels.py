@@ -35,3 +35,11 @@ def test_unreferenced_demo_files_are_labelled_as_such():
             if not any(word in use.lower() for word in NOTE_WORDS):
                 unreferenced.append((name, use))
     assert not unreferenced, f"demo files claim a use nothing performs: {unreferenced}"
+
+
+def test_documented_results_csv_output_is_ignored():
+    """examples/README.md writes results.csv at the repo root; it must not
+    dirty the working tree (BUG-BG)."""
+    import subprocess
+    proc = subprocess.run(["git", "check-ignore", "-q", "results.csv"], cwd=str(ROOT))
+    assert proc.returncode == 0, "results.csv is not gitignored"
