@@ -7,10 +7,15 @@ cd "$(dirname "$0")"
 
 echo "Setting up LinearDesign MCP..."
 
-# Create conda/mamba environment with Python 3.10
-(command -v mamba >/dev/null 2>&1 && mamba create -p ./env python=3.10 -y) || \
-(command -v conda >/dev/null 2>&1 && conda create -p ./env python=3.10 -y) || \
-(echo "Warning: Neither mamba nor conda found, creating venv instead" && python3 -m venv ./env)
+# Create the conda/mamba environment with Python 3.10, unless one is already
+# there (re-running must not overlay a venv on an existing conda env) -- BUG-CP
+if [ -x ./env/bin/python ]; then
+    echo "Existing environment found at ./env -- skipping creation"
+else
+    (command -v mamba >/dev/null 2>&1 && mamba create -p ./env python=3.10 -y) || \
+    (command -v conda >/dev/null 2>&1 && conda create -p ./env python=3.10 -y) || \
+    (echo "Warning: Neither mamba nor conda found, creating venv instead" && python3 -m venv ./env)
+fi
 
 # Install MCP dependencies (declared in requirements.txt) and the test runner
 ./env/bin/pip install --ignore-installed -r requirements.txt
