@@ -573,7 +573,7 @@ fastmcp tools src/server.py
 ### Testing
 ```bash
 # Run test suite
-python test_mcp.py
+python tests/test_mcp.py
 
 # Test specific functionality
 mamba run -p ./env python scripts/single_optimization.py --protein MNDTEAI

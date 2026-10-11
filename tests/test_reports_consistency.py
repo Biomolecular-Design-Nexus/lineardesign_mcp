@@ -136,3 +136,16 @@ def test_api_doc_structure_lists_only_existing_files():
 def test_readme_features_do_not_claim_log_streaming():
     features = (ROOT / "README.md").read_text().split("## Features", 1)[1].split("## Quick Start", 1)[0]
     assert "log streaming" not in features.lower()
+
+
+def test_api_doc_python_commands_reference_existing_files():
+    """BUG-BZ: step6 documented `python test_mcp.py`, but it lives in tests/."""
+    import re
+    text = API_DOC.read_text()
+    problems = []
+    for script in re.findall(r"python\s+([A-Za-z0-9_./-]+\.py)", text):
+        if script.startswith("-"):
+            continue
+        if not (ROOT / script).exists():
+            problems.append(script)
+    assert not problems, f"step6 documents missing scripts: {problems}"
