@@ -264,7 +264,7 @@ Verify that all required scripts and dependencies are accessible from the MCP se
 ## Expected Behaviors
 
 ### Sync Tools Should:
-- Execute within seconds (typically < 30s)
+- Execute within seconds for short sequences (<~240 aa); a 300 aa input takes ~68s (see README "Sequence Length Limit")
 - Return structured JSON results
 - Handle file paths correctly (both absolute and relative)
 - Provide clear error messages for invalid inputs
@@ -289,8 +289,8 @@ Verify that all required scripts and dependencies are accessible from the MCP se
 - Support both absolute and relative paths
 - Handle missing files gracefully
 - Create output directories as needed
-- Support multiple input formats (FASTA, TXT, CSV)
-- Preserve original file permissions
+- Support FASTA and plain-text input (CSV is an *output* format, not an input one)
+- Write outputs with normal process permissions (no attempt to copy source modes)
 
 ## Test Execution Notes
 
