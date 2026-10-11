@@ -13,9 +13,9 @@ Key features:
 - Quality metrics and summary statistics
 
 Usage:
-    python examples/use_case_4_batch_processing.py --input large_protein_set.fasta --output results/
-    python examples/use_case_4_batch_processing.py --input proteins.fasta --lambda 2.5 --format json
-    python examples/use_case_4_batch_processing.py --directory protein_files/ --batch-size 50
+    python examples/use_case_4_batch_processing.py --input <large_protein_set.fasta> --output results/
+    python examples/use_case_4_batch_processing.py --input <proteins.fasta> --lambda 2.5 --format json
+    python examples/use_case_4_batch_processing.py --directory <protein_files/> --batch-size 50
 """
 
 import argparse
@@ -373,8 +373,8 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-    %(prog)s --input proteins.fasta --output results.csv
-    %(prog)s --directory protein_files/ --batch-size 50 --format json
+    %(prog)s --input <proteins.fasta> --output results.csv
+    %(prog)s --directory <protein_files/> --batch-size 50 --format json
     %(prog)s --input large_set.fasta --lambda 2.5 --output-dir results/
         """
     )

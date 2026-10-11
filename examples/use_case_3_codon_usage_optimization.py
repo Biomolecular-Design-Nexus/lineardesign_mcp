@@ -13,8 +13,8 @@ Key features:
 
 Usage:
     python examples/use_case_3_codon_usage_optimization.py --protein MNDTEAI --organism yeast
-    python examples/use_case_3_codon_usage_optimization.py --input proteins.fasta --compare-organisms
-    python examples/use_case_3_codon_usage_optimization.py --protein MNDTEAI --codon-table custom_table.csv
+    python examples/use_case_3_codon_usage_optimization.py --input <proteins.fasta> --compare-organisms
+    python examples/use_case_3_codon_usage_optimization.py --protein MNDTEAI --codon-table <custom_table.csv>
 """
 
 import argparse
@@ -306,9 +306,9 @@ def main():
         epilog="""
 Examples:
     %(prog)s --protein MNDTEAI --organism yeast
-    %(prog)s --input proteins.fasta --compare-organisms
+    %(prog)s --input <proteins.fasta> --compare-organisms
     %(prog)s --protein MNDTEAI --codon-table custom_ecoli.csv
-    %(prog)s --input proteins.fasta --organism human --lambda 0.5
+    %(prog)s --input <proteins.fasta> --organism human --lambda 0.5
         """
     )
 
