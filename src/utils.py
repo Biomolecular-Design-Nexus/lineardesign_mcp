@@ -156,6 +156,11 @@ def safe_json_loads(json_str: str) -> Dict[str, Any]:
         return {"error": f"JSON parse error: {e}"}
 
 
+# NOTE: the two helpers below have no callers (verified with
+# `git grep -n "format_error_response\|format_success_response"`); the live
+# MCP tools build their own payloads and return {"status", "error"} on
+# failure -- without the `error_type` key this helper would add. Kept for
+# now rather than deleted, per the LD-007 (src/tools) precedent.
 def format_error_response(error: Union[str, Exception], context: str = "") -> Dict[str, Any]:
     """
     Format error response for MCP tools.
