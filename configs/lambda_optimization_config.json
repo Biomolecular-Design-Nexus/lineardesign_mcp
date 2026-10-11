@@ -3,12 +3,7 @@
   "_honored_keys": [
     "binary_command",
     "repo_path",
-    "script_name",
-    "start",
-    "step",
-    "stop",
-    "valid_amino_acids",
-    "validate_sequences"
+    "script_name"
   ],
   "_ignored_keys": [
     "csv_export",
@@ -18,9 +13,14 @@
     "max_length_per_sequence",
     "max_sequences",
     "recommended_values",
-    "show_comparative_analysis"
+    "show_comparative_analysis",
+    "start",
+    "step",
+    "stop",
+    "valid_amino_acids",
+    "validate_sequences"
   ],
-  "_config_note": "Only _honored_keys are read by the script; _ignored_keys are accepted but have no effect.",
+  "_config_note": "Honored keys are read via config[...] / config.get(...) in the target script; _ignored_keys are accepted but have no effect.",
   "_source": "Extracted from examples/use_case_2_lambda_optimization.py",
   "repo_path": "repo/LinearDesign",
   "binary_command": "python2",

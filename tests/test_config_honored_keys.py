@@ -33,9 +33,13 @@ def _flatten(d, out=None):
 
 
 def _referenced_keys(script):
+    """Only keys the script reads from the merged config count as honoured.
+
+    (BUG-BS: an earlier, looser heuristic also matched literal dict keys such
+    as DEFAULT_CONFIG's nested "start"/"human", which are not config reads.)
+    """
     src = (ROOT / "scripts" / f"{script}.py").read_text()
-    return (set(re.findall(r"config(?:\.get\(|\[)['\"]([a-z_]+)['\"]", src))
-            | set(re.findall(r"['\"]([a-z_]+)['\"]:\s", src)))
+    return set(re.findall(r"config(?:\.get\(|\[)['\"]([a-z_]+)['\"]", src))
 
 
 def _expected(cfg):

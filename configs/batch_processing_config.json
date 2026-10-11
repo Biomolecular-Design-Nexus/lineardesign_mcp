@@ -3,16 +3,13 @@
   "_honored_keys": [
     "batch_size",
     "binary_command",
-    "calculate_statistics",
     "lambda_value",
     "repo_path",
     "script_name",
-    "supported_formats",
-    "valid_amino_acids",
-    "validate_sequences",
     "verbose"
   ],
   "_ignored_keys": [
+    "calculate_statistics",
     "default_format",
     "detailed_csv_fields",
     "enable_timing",
@@ -26,9 +23,12 @@
     "performance_tracking",
     "progress_reporting",
     "skip_invalid",
-    "structure_analysis"
+    "structure_analysis",
+    "supported_formats",
+    "valid_amino_acids",
+    "validate_sequences"
   ],
-  "_config_note": "Only _honored_keys are read by the script; _ignored_keys are accepted but have no effect.",
+  "_config_note": "Honored keys are read via config[...] / config.get(...) in the target script; _ignored_keys are accepted but have no effect.",
   "_source": "Extracted from examples/use_case_4_batch_processing.py",
   "repo_path": "repo/LinearDesign",
   "binary_command": "python2",

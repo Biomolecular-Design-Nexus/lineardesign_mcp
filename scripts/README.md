@@ -22,16 +22,17 @@ Clean, self-contained scripts extracted from use cases for MCP tool wrapping.
 ## Configuration
 
 `configs/*.json` are accepted via `--config`, but each file only **honours**
-the keys listed in its own `_honored_keys`; keys in `_ignored_keys` are
+the keys its script reads via `config[...]` / `config.get(...)` — listed in the
+file's own `_honored_keys`; keys in `_ignored_keys` are
 accepted and silently have no effect. Precedence is
 `default < config file < explicit CLI flag`.
 
 | Script | Honoured config keys |
 |---|---|
 | `single_optimization.py` | `binary_command`, `repo_path`, `script_name`, `valid_amino_acids`, `validate_sequences`, `verbose` |
-| `lambda_optimization.py` | `binary_command`, `repo_path`, `script_name`, `start`, `step`, `stop`, `valid_amino_acids`, `validate_sequences` |
-| `codon_usage_optimization.py` | `binary_command`, `human`, `lambda_value`, `repo_path`, `script_name`, `valid_amino_acids`, `validate_sequences`, `yeast` |
-| `batch_processing.py` | `batch_size`, `binary_command`, `calculate_statistics`, `lambda_value`, `repo_path`, `script_name`, `supported_formats`, `valid_amino_acids`, `validate_sequences`, `verbose` |
+| `lambda_optimization.py` | `binary_command`, `repo_path`, `script_name` |
+| `codon_usage_optimization.py` | `binary_command`, `lambda_value`, `repo_path`, `script_name` |
+| `batch_processing.py` | `batch_size`, `binary_command`, `lambda_value`, `repo_path`, `script_name`, `verbose` |
 
 `configs/default_config.json` is a reference bundle: only the keys that also
 appear in a script's own defaults take effect there.

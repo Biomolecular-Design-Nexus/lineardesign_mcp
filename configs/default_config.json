@@ -28,7 +28,7 @@
     "timeout_seconds",
     "timestamp_format"
   ],
-  "_config_note": "Only _honored_keys are read by the script; _ignored_keys are accepted but have no effect.",
+  "_config_note": "Honored keys are read via config[...] / config.get(...) in the target script; _ignored_keys are accepted but have no effect.",
   "_source": "Common defaults extracted from all use cases",
   "lineardesign": {
     "repo_path": "repo/LinearDesign",
