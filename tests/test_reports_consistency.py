@@ -161,3 +161,19 @@ def test_api_doc_job_lifecycle_covers_every_status():
     block = API_DOC.read_text().split("### Job Lifecycle", 1)[1].split("```", 2)[1]
     missing = [s.value for s in JobStatus if s.value not in block]
     assert not missing, f"lifecycle omits {missing}"
+
+
+def test_api_doc_uses_real_fastmcp_subcommands():
+    """BUG-CG: step6 documented `fastmcp tools ...`, which does not exist."""
+    import re
+    import subprocess
+    import sys
+
+    cli = str(Path(sys.executable).with_name("fastmcp"))
+    help_text = subprocess.run([cli, "--help"], capture_output=True, text=True, timeout=60).stdout
+    # the help is a rich table: lines look like "│ inspect   ... │"
+    available = set(re.findall(r"[|│]\s*([a-z][a-z-]+)\s{2,}", help_text))
+    assert "inspect" in available, "could not read the fastmcp subcommand list"
+    documented = set(re.findall(r"fastmcp ([a-z][a-z-]+)", API_DOC.read_text()))
+    unknown = documented - available
+    assert not unknown, f"step6 uses unknown fastmcp subcommands: {unknown}"

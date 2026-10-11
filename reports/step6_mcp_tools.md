@@ -569,7 +569,7 @@ Equivalent with mamba:
 fastmcp install claude-code src/server.py
 
 # List tools
-fastmcp tools src/server.py
+fastmcp inspect src/server.py
 ```
 
 ## Development
