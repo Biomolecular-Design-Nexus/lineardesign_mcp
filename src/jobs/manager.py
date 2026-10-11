@@ -266,18 +266,34 @@ class JobManager:
 
         return env
 
-    def _load_job_results(self, job_id: str, job_dir: Path):
-        """Load and validate job results."""
-        result_files = [
-            job_dir / "output.json",
-            job_dir / "results.json",
-            job_dir / "output.txt"
-        ]
+    def _result_dirs(self, job_id: str):
+        """Directories a job's artifacts may live in (job dir + output_dir)."""
+        dirs = [self.jobs_dir / job_id]
+        metadata = self._load_metadata(job_id)
+        supplied = (metadata.args or {}).get("output_dir") if metadata else None
+        if supplied:
+            candidate = Path(supplied)
+            if candidate.resolve() not in {d.resolve() for d in dirs}:
+                dirs.append(candidate)
+        return dirs
 
-        for result_file in result_files:
-            if result_file.exists():
-                # Results found, job completed successfully
-                return
+    def _artifact_files(self, job_id: str):
+        """Every file a finished job produced, excluding metadata and the log."""
+        artifacts = []
+        for directory in self._result_dirs(job_id):
+            if directory.is_dir():
+                artifacts.extend(p for p in sorted(directory.iterdir())
+                                 if p.is_file() and p.name not in ("metadata.json", "job.log"))
+        return artifacts
+
+    def _load_job_results(self, job_id: str, job_dir: Path):
+        """Discover this job's artifact files.
+
+        Returns the artifacts (job dir plus any caller-supplied output_dir).
+        get_job_result() surfaces them to callers; the completion check in
+        _execute_job uses the same discovery so "done" and "has output" agree.
+        """
+        return self._artifact_files(job_id)
 
     def get_job_status(self, job_id: str) -> Dict[str, Any]:
         """Get status of a submitted job."""
@@ -325,20 +341,9 @@ class JobManager:
         # one, in their output directory. Filenames are script-defined
         # (batch_results.json, single_optimization_results.txt, ...), so scan
         # rather than hard-coding one output.json.
-        search_dirs = [self.jobs_dir / job_id]
-        supplied = (metadata.args or {}).get("output_dir")
-        if supplied:
-            candidate = Path(supplied)
-            if candidate.resolve() not in {d.resolve() for d in search_dirs}:
-                search_dirs.append(candidate)
-
         results = {}
-        for directory in search_dirs:
-            if not directory.is_dir():
-                continue
-            for path in sorted(directory.iterdir()):
-                if not path.is_file() or path.name in ("metadata.json", "job.log"):
-                    continue
+        for path in self._artifact_files(job_id):
+            if True:
                 try:
                     if path.suffix == ".json":
                         results[path.name] = json.loads(path.read_text())

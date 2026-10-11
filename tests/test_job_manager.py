@@ -1,5 +1,6 @@
 """Contract tests for the reconstructed async job manager (BUG-A)."""
 import time
+from pathlib import Path
 
 import pytest
 
@@ -204,3 +205,23 @@ def test_cleanup_old_jobs_is_dry_run_by_default(tmp_path):
     assert applied["deleted_jobs"] == [old_id]
     assert not (tmp_path / old_id).exists()
     assert (tmp_path / fresh_id).exists()
+
+
+def test_load_job_results_discovers_script_artifacts(tmp_path):
+    """BUG-CF: it looked for hard-coded output.json/results.json/output.txt
+    and always found nothing, so "validate job results" validated nothing."""
+    manager = JobManager(jobs_dir=tmp_path)
+    job_id = manager.submit_job(str(FIXTURES / "ok_job.py"), {}, "ok")["job_id"]
+    wait_for(manager, job_id)
+
+    artifacts = manager._load_job_results(job_id, tmp_path / job_id)
+    names = sorted(Path(a).name for a in artifacts)
+    assert "result.json" in names, names
+
+    # and the caller-supplied output_dir variant is discovered too
+    out_dir = tmp_path / "caller"
+    job_id2 = manager.submit_job(str(FIXTURES / "ok_job.py"),
+                                 {"output_dir": str(out_dir)}, "ok2")["job_id"]
+    wait_for(manager, job_id2)
+    artifacts2 = manager._load_job_results(job_id2, tmp_path / job_id2)
+    assert any(Path(a).parent == out_dir for a in artifacts2), artifacts2
