@@ -514,12 +514,29 @@ fastmcp inspect src/server.py
 
 ### Claude Desktop Integration
 Add to Claude Desktop config:
+Claude Desktop launches the server from an arbitrary working directory, so the
+paths **must be absolute** (`./env` / `src/server.py` will not resolve):
+
+```json
+{
+  "mcpServers": {
+    "LinearDesign": {
+      "command": "/ABSOLUTE/PATH/TO/lineardesign_mcp/env/bin/python",
+      "args": ["/ABSOLUTE/PATH/TO/lineardesign_mcp/src/server.py"]
+    }
+  }
+}
+```
+
+Equivalent with mamba:
+
 ```json
 {
   "mcpServers": {
     "LinearDesign": {
       "command": "mamba",
-      "args": ["run", "-p", "./env", "python", "src/server.py"]
+      "args": ["run", "-p", "/ABSOLUTE/PATH/TO/lineardesign_mcp/env", "python",
+               "/ABSOLUTE/PATH/TO/lineardesign_mcp/src/server.py"]
     }
   }
 }
