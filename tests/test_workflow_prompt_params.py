@@ -44,3 +44,25 @@ def test_prompts_only_name_real_parameters():
             if name not in sig.parameters:
                 bad.append((tool, name))
     assert not bad, f"prompts use unknown parameters: {bad}"
+
+
+def _example_test_prompts():
+    readme = (ROOT / "README.md").read_text()
+    block = readme.split("**Example Test Prompts:**", 1)[1].split("```", 2)[1]
+    return [line for line in block.splitlines() if line.strip().startswith('"')]
+
+
+def test_example_test_prompts_reference_real_tools_and_params():
+    tools = [name for name in REQUIRES_INPUT] + [
+        "get_job_status", "get_job_result", "get_job_log", "cancel_job", "list_jobs",
+        "validate_protein_sequence", "get_supported_organisms", "get_example_data",
+    ]
+    problems = []
+    for prompt in _example_test_prompts():
+        named = [t for t in tools if t in prompt]
+        for tool in named:
+            sig = inspect.signature(getattr(server, tool))
+            for param in re.findall(r"([a-z_]+)\s*=", prompt):
+                if param not in sig.parameters:
+                    problems.append((prompt.strip(), tool, param))
+    assert not problems, f"example prompts use unknown parameters: {problems}"
