@@ -245,3 +245,19 @@ def test_tool_with_empty_output_dir_still_yields_a_result(tmp_path):
         str(FIXTURES / "ok_job.py"), {"output_dir": ""}, "empty-out")
     wait_for(job_manager, submitted["job_id"])
     assert job_manager.get_job_result(submitted["job_id"])["status"] == "success"
+
+
+def test_job_cwd_is_absolute_even_with_a_relative_script_path(tmp_path):
+    """BUG-CQ: the cwd came from script_path.parent.parent without resolving,
+    so a relative script path produced a cwd that depended on the process cwd
+    (for real scripts that is the project root, but '.' when the server runs
+    elsewhere)."""
+    manager = JobManager(jobs_dir=tmp_path)
+    script = "tests/_scripts/cwd_job.py"
+    job_id = manager.submit_job(script, {}, "cwd")["job_id"]
+    wait_for(manager, job_id)
+    result = manager.get_job_result(job_id)
+    assert result["status"] == "success", result
+    reported = Path(result["results"]["result.json"]["cwd"])
+    assert reported.is_absolute(), reported
+    assert reported == Path(script).resolve().parent.parent, reported

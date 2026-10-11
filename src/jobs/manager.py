@@ -154,8 +154,10 @@ class JobManager:
             # Build command
             cmd = self._build_command(metadata.script_path, metadata.args, job_dir)
 
-            # Use project root as working directory instead of scripts directory
-            project_root = Path(metadata.script_path).parent.parent
+            # Use project root as working directory (resolve first: a relative
+            # script path would otherwise make the scripts' `repo/...` lookups
+            # depend on the server's cwd) -- BUG-CQ.
+            project_root = Path(metadata.script_path).resolve().parent.parent
 
             # Execute script
             with open(log_file, 'w') as log:
@@ -218,7 +220,9 @@ class JobManager:
         """Build command line for script execution."""
         # Use the interpreter running the server: a bare "python" may not be on
         # PATH for the MCP host, and would bypass the project environment.
-        cmd = [sys.executable, script_path]
+        # Resolve the script too: the job runs from the project root, so a
+        # relative path (as submitted) would not resolve there -- BUG-CQ.
+        cmd = [sys.executable, str(Path(script_path).resolve())]
 
         # Add script arguments. None and blank strings mean "not supplied":
         # forwarding `--flag ''` would add an empty argument and bypass
