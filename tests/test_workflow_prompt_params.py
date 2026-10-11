@@ -66,3 +66,12 @@ def test_example_test_prompts_reference_real_tools_and_params():
                 if param not in sig.parameters:
                     problems.append((prompt.strip(), tool, param))
     assert not problems, f"example prompts use unknown parameters: {problems}"
+
+
+def test_test_prompts_md_uses_the_required_input_data():
+    """BUG-AO: the merged tests/test_prompts.md used protein=/sequences= only."""
+    text = (ROOT / "tests" / "test_prompts.md").read_text()
+    for bad in ("optimize_single_sequence with protein=",
+                "optimize_lambda_tuning with sequences=",
+                "optimize_codon_usage with protein="):
+        assert bad not in text, f"test_prompts.md still uses: {bad}"

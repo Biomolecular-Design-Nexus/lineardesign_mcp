@@ -28,7 +28,7 @@ What organisms are supported for codon optimization? Use the get_supported_organ
 
 ### Prompt 5: Basic Single Sequence Optimization
 ```
-Use optimize_single_sequence with protein="MNDTEAI" and verbose=true
+Use optimize_single_sequence with input_data="MNDTEAI" and verbose=true
 ```
 
 ### Prompt 6: Single Sequence from File
@@ -38,7 +38,7 @@ Optimize the protein sequence in examples/data/single_protein.txt using optimize
 
 ### Prompt 7: Lambda Tuning
 ```
-Use optimize_lambda_tuning with sequences="MNDTEAI,MLDQVNKLKYPEVSLT" and lambda_value=3.0
+Use optimize_lambda_tuning with input_data="MNDTEAI,MLDQVNKLKYPEVSLT" and lambda_value=3.0
 ```
 
 ### Prompt 8: Lambda Range Testing
@@ -48,7 +48,7 @@ Run optimize_lambda_tuning on examples/data/small_proteins.fasta with lambda_ran
 
 ### Prompt 9: Codon Usage Optimization
 ```
-Use optimize_codon_usage with protein="MNDTEAI" for organism="yeast" with verbose=true
+Use optimize_codon_usage with input_data="MNDTEAI" for organism="yeast" with verbose=true
 ```
 
 ### Prompt 10: Codon Optimization from File
@@ -221,7 +221,7 @@ Submit 3 different jobs simultaneously and monitor how they're queued and proces
 
 ### Prompt 31: Empty Input Test
 ```
-Test what happens with empty input: optimize_single_sequence with protein=""
+Test what happens with empty input: optimize_single_sequence with input_data=""
 ```
 
 ### Prompt 32: Very Long Sequence Test
