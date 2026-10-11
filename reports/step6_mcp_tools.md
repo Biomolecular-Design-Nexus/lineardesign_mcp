@@ -207,12 +207,26 @@ Use optimize_codon_usage with input_data="MNDTEAI", organism="yeast", and verbos
 ```json
 {
   "status": "success",
-  "results": [...],
+  "results": [
+    {
+      "sequence_id": "protein1",
+      "input_protein": "MNDTEAI",
+      "input_length": 7,
+      "lambda": 0.0,
+      "mrna_sequence": "AUGAACGAUACGGAGGCGAUC",
+      "mrna_length": 21,
+      "mrna_structure": "......(((.((....)))))",
+      "folding_free_energy": -1.1,
+      "energy_units": "kcal/mol",
+      "cai": 0.695,
+      "base_pairs": 5
+    }
+  ],
   "statistics": {
-    "total_sequences": 10,
+    "total_sequences": 2,
     "sequences_per_second": 20.0,
-    "avg_mfe": -2.4,
-    "avg_cai": 0.72
+    "avg_mfe": -9.05,
+    "avg_cai": 0.763
   }
 }
 ```

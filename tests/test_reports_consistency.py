@@ -103,3 +103,15 @@ def test_api_doc_parameter_tables_match_the_tool_signatures():
         if documented != real:
             problems.append((name, sorted(real - documented), sorted(documented - real)))
     assert not problems, f"step6 parameter tables drifted: {problems}"
+
+
+def test_all_json_blocks_in_the_docs_parse():
+    """BUG-BM: step6's batch_process_small example used `[...]`, which is not JSON."""
+    import json
+    for doc in ["README.md", "reports/step6_mcp_tools.md"]:
+        text = (ROOT / doc).read_text()
+        for i, block in enumerate(re.findall(r"```json\s*(.*?)\s*```", text, re.S)):
+            try:
+                json.loads(block)
+            except Exception as exc:  # noqa: BLE001 - report every bad block
+                raise AssertionError(f"{doc}: json block {i} does not parse: {exc}") from exc
