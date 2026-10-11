@@ -60,19 +60,17 @@ def _load_aggregator():
     return module
 
 
-def test_aggregator_exits_non_zero_when_every_step_fails(monkeypatch):
+def test_aggregator_exits_non_zero_when_tests_fail(monkeypatch):
     agg = _load_aggregator()
-    monkeypatch.setattr(agg, "STEPS", [
-        ("boom1", [sys.executable, "-c", "raise SystemExit(3)"]),
-        ("boom2", [sys.executable, "-c", "raise SystemExit(4)"]),
-    ])
-    assert agg.main() != 0
+    monkeypatch.setattr(agg.MCPTestRunner, "run_all_tests",
+                        lambda self: {"summary": {"ready_for_production": False, "tests": {}}})
+    with pytest.raises(SystemExit) as exc:
+        agg.main()
+    assert exc.value.code == 1
 
 
-def test_aggregator_exits_non_zero_on_partial_failure(monkeypatch):
+def test_aggregator_returns_zero_when_everything_passes(monkeypatch):
     agg = _load_aggregator()
-    monkeypatch.setattr(agg, "STEPS", [
-        ("ok", [sys.executable, "-c", "print('ok')"]),
-        ("boom", [sys.executable, "-c", "raise SystemExit(5)"]),
-    ])
-    assert agg.main() != 0
+    monkeypatch.setattr(agg.MCPTestRunner, "run_all_tests",
+                        lambda self: {"summary": {"ready_for_production": True, "tests": {}}})
+    assert agg.main() == 0

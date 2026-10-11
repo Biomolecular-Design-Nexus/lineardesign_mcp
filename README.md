@@ -21,7 +21,7 @@ Provides both synchronous (fast) and asynchronous (background) APIs for protein-
 
 ✨ **Dual API Design**
 - **Sync Tools**: Fast operations (<30s) with immediate results
-- **Submit Tools**: Background jobs for large datasets (poll status by job ID)
+- **Submit Tools**: Background jobs for large datasets (poll get_job_status; `progress` is 0.0 while running, 100.0 when done)
 
 🔬 **Optimization Capabilities**
 - Single sequence optimization (~0.06s for a 7 aa peptide; scales steeply with length)
@@ -45,15 +45,27 @@ Provides both synchronous (fast) and asynchronous (background) APIs for protein-
 - **Build toolchain** (`make`, `g++`): only needed to compile the binary from the
   upstream source
 
-### Installation
+### Quick Setup
 
-**Step 1: Environment Setup**
+The easiest way to set up the environment is using the provided setup script:
+
 ```bash
-# Navigate to the MCP directory (adjust to your checkout path)
-cd /path/to/lineardesign_mcp
+cd lineardesign_mcp
+bash quick_setup.sh
+```
 
-# Activate the environment (mamba preferred)
-mamba activate ./env  # or: conda activate ./env
+This creates the Python environment and installs the MCP dependencies
+(`requirements.txt`) plus `pytest`. The upstream LinearDesign binary and its
+python2 toolchain still have to be provided separately (see below).
+
+### Manual Installation (Alternative)
+
+If you prefer manual installation:
+
+```bash
+# Create environment
+mamba create -p ./env python=3.10 -y
+mamba activate ./env
 
 # Install the MCP server dependency
 pip install -r requirements.txt   # fastmcp
@@ -63,7 +75,8 @@ pip install -r requirements.txt   # fastmcp
 #   make (g++/make)         ->  repo/LinearDesign/bin/LinearDesign_2D
 ```
 
-**Step 2: Start MCP Server**
+### Start MCP Server
+
 ```bash
 # Development mode with the MCP Inspector (hot reload)
 fastmcp dev inspector src/server.py
@@ -196,7 +209,7 @@ Track and manage background operations:
 
 | Tool | Description |
 |------|-------------|
-| `get_job_status` | Check a job's status and timestamps |
+| `get_job_status` | Check a job's status, progress and timestamps |
 | `get_job_result` | Retrieve completed job results |
 | `get_job_log` | View execution logs |
 | `cancel_job` | Cancel running jobs |
@@ -252,7 +265,7 @@ Use submit_comprehensive_analysis with input_data "@examples/data/test_sequences
 
 # 2. Monitor progress
 Use get_job_status with job_id "abc123"
-→ Returns: {"status": "running", "job_id": "abc123", "job_name": "comprehensive_analysis", "submitted_at": "...", "started_at": "...", "completed_at": null}
+→ Returns: {"status": "running", "job_id": "abc123", "job_name": "comprehensive_analysis", "progress": 0.0, "submitted_at": "...", "started_at": "...", "completed_at": null}
 
 # 3. Check logs
 Use get_job_log with job_id "abc123" and tail 20
@@ -295,7 +308,7 @@ The `examples/data/` directory contains sample datasets for testing:
 | `single_protein.txt` | Single test protein (MNDTEAI) | 7 chars | Single optimization |
 | `small_proteins.fasta` | Small FASTA with 2 proteins | 2 sequences | Batch processing |
 | `test_sequences.fasta` | Test sequences (MPNTLACP, MLDQVNKLKYPEVSLT) | 2 sequences | Lambda optimization |
-| `multiple_proteins.fasta` | Multiple proteins including SARS-CoV-2 spike fragment | 5+ sequences | Large batch processing |
+| `multiple_proteins.fasta` | Proteins incl. a full-length SARS-CoV-2 spike fragment | 3 sequences | Large batch processing |
 | `codon_usage_freq_table_human.csv` | Human codon usage frequencies | - | Codon optimization |
 | `codon_usage_freq_table_yeast.csv` | Yeast codon usage frequencies | - | Codon optimization |
 | `coding_wheel.txt` | Genetic code mapping | - | Internal use |

@@ -45,7 +45,8 @@ def test_documented_get_job_status_fields_exist(tmp_path):
     assert not missing, f"documented but never returned: {sorted(missing)}"
 
 
-def test_docs_do_not_promise_a_progress_percentage():
-    readme = (ROOT / "README.md").read_text().lower()
-    assert "progress tracking" not in readme
-    assert "progress\": " not in readme and ".progress" not in readme
+def test_documented_progress_matches_the_implementation(tmp_path):
+    """The manager returns progress 0.0 while running and 100.0 on completion."""
+    info = _live_status_fields(tmp_path)
+    assert info["progress"] == 100.0
+    assert "progress" in _documented_job_status_fields()

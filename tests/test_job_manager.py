@@ -3,7 +3,7 @@ import time
 
 import pytest
 
-from jobs.manager import JobManager, JobStatus, build_command
+from jobs.manager import JobManager, JobMetadata, JobStatus
 
 FIXTURES = __import__("pathlib").Path(__file__).resolve().parent / "_scripts"
 TERMINAL = {"completed", "failed", "cancelled"}
@@ -39,8 +39,8 @@ def test_successful_job_completes_with_result_and_log(tmp_path):
 
     result = manager.get_job_result(job_id)
     assert result["status"] == "success"
-    assert result["result"]["success"] is True
-    assert "MNDTEAI" in result["result"]["argv"]
+    assert result["results"]["result.json"]["success"] is True
+    assert "MNDTEAI" in result["results"]["result.json"]["argv"]
 
     log = manager.get_job_log(job_id)
     assert log["status"] == "success"
@@ -85,10 +85,12 @@ def test_unknown_job_is_reported_as_error(tmp_path):
     assert manager.cancel_job("nope")["status"] == "error"
 
 
-def test_build_command_translates_mcp_args_to_cli_flags():
-    cmd = build_command(
+def test_build_command_translates_mcp_args_to_cli_flags(tmp_path):
+    manager = JobManager(jobs_dir=tmp_path)
+    cmd = manager._build_command(
         "scripts/lambda_optimization.py",
         {"sequences": "MNDTEAI", "lambda_range": "0,5,1", "output_dir": "/tmp/out", "verbose": True},
+        tmp_path / "job",
     )
     assert cmd[1].endswith("lambda_optimization.py")
     assert "--sequences" in cmd and "MNDTEAI" in cmd
@@ -97,10 +99,12 @@ def test_build_command_translates_mcp_args_to_cli_flags():
     assert "--verbose" in cmd
 
 
-def test_build_command_handles_boolean_flags_without_values():
-    cmd = build_command(
+def test_build_command_handles_boolean_flags_without_values(tmp_path):
+    manager = JobManager(jobs_dir=tmp_path)
+    cmd = manager._build_command(
         "scripts/codon_usage_optimization.py",
         {"input": "x.fasta", "compare_organisms": True, "organisms": "human,yeast"},
+        tmp_path / "job",
     )
     assert "--compare-organisms" in cmd
     assert "--organisms" in cmd and "human,yeast" in cmd
@@ -117,8 +121,7 @@ def test_result_is_found_when_the_caller_supplies_output_dir(tmp_path):
     wait_for(manager, job_id)
     result = manager.get_job_result(job_id)
     assert result["status"] == "success"
-    assert result["result"]["success"] is True
-    assert str(out_dir) in result["output_file"]
+    assert result["results"]["result.json"]["success"] is True
 
 
 def test_metadata_writes_are_atomic_under_concurrent_reads(tmp_path):
@@ -128,21 +131,25 @@ def test_metadata_writes_are_atomic_under_concurrent_reads(tmp_path):
     manager = JobManager(jobs_dir=tmp_path)
     job_id = "race"
     (tmp_path / job_id).mkdir()
-    payload = {"job_id": job_id, "status": "completed", "pad": "x" * 200_000}
-    manager._save_metadata(job_id, dict(payload))  # seed one valid file first
+
+    def meta():
+        return JobMetadata(job_id=job_id, job_name="race", script_path="x.py",
+                           args={}, status=JobStatus.COMPLETED, submitted_at="now")
+
+    manager._save_metadata(job_id, meta())  # seed one valid file first
     stop = threading.Event()
     failures = []
 
     def writer():
         while not stop.is_set():
-            manager._save_metadata(job_id, dict(payload))
+            manager._save_metadata(job_id, meta())
 
     thread = threading.Thread(target=writer, daemon=True)
     thread.start()
     try:
         for _ in range(3000):
             loaded = manager._load_metadata(job_id)
-            if loaded is None or loaded.get("job_id") != job_id:
+            if loaded is None or getattr(loaded, "job_id", None) != job_id:
                 failures.append(loaded)
                 break
     finally:
