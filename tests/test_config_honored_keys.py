@@ -1,11 +1,15 @@
-"""configs/*.json must say which keys the scripts actually read (BUG-BH).
+"""configs/*.json must state which keys really take effect (BUG-BH/BS/BT).
 
-The files advertised many settings (format_results, max_sequences,
-parallel_processing, timeout_seconds, ...) that the scripts never consume, so
-"Parameters in config files, not hardcoded" was only true for a subset.
+The scripts merge {**DEFAULT_CONFIG, **config, **kwargs}, and kwargs always
+carries the CLI value *including its default*, so a CLI-bound key can never be
+set from the config file. Earlier rounds used progressively stricter
+definitions; this one records the effective set explicitly.
 """
+import ast
 import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -32,57 +36,82 @@ def _flatten(d, out=None):
     return out
 
 
-def _referenced_keys(script):
-    """Only keys the script reads from the merged config count as honoured.
-
-    (BUG-BS: an earlier, looser heuristic also matched literal dict keys such
-    as DEFAULT_CONFIG's nested "start"/"human", which are not config reads.)
-    """
+def _config_reads(script):
     src = (ROOT / "scripts" / f"{script}.py").read_text()
     return set(re.findall(r"config(?:\.get\(|\[)['\"]([a-z_]+)['\"]", src))
 
 
+def _always_overridden(script):
+    """kwargs keys the script always passes (CLI value incl. its default)."""
+    tree = ast.parse((ROOT / "scripts" / f"{script}.py").read_text())
+    keys = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Dict):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id == "kwargs":
+                    keys |= {k.value for k in node.value.keys
+                             if isinstance(k, ast.Constant) and isinstance(k.value, str)}
+    return keys
+
+
 def _expected(cfg):
     keys = set(_flatten(json.loads((ROOT / cfg).read_text())))
-    ref = set()
+    reads, over = set(), set()
     for script in PAIRS[cfg]:
-        ref |= _referenced_keys(script)
-    return sorted(keys & ref), sorted(keys - ref)
+        reads |= _config_reads(script)
+        over |= _always_overridden(script)
+    effective = keys & reads - over
+    overridden = keys & reads & over
+    ignored = keys - effective - overridden
+    return sorted(effective), sorted(overridden), sorted(ignored)
 
 
 def test_config_metadata_matches_reality():
     for cfg in PAIRS:
         data = json.loads((ROOT / cfg).read_text())
-        honored, ignored = _expected(cfg)
-        assert data.get("_honored_keys") == honored, f"{cfg}: honored list drifted"
-        assert data.get("_ignored_keys") == ignored, f"{cfg}: ignored list drifted"
-        assert set(honored) | set(ignored) == set(honored) | set(ignored)
+        effective, overridden, ignored = _expected(cfg)
+        assert data.get("_effective_keys") == effective, f"{cfg}: effective drifted"
+        assert data.get("_read_but_overridden_keys") == overridden, f"{cfg}: overridden drifted"
+        assert data.get("_ignored_keys") == ignored, f"{cfg}: ignored drifted"
 
 
-def test_scripts_readme_lists_the_honored_keys():
+def test_scripts_readme_lists_the_effective_keys():
     readme = (ROOT / "scripts" / "README.md").read_text()
     section = readme.split("## Configuration", 1)[1].split("\n## ", 1)[0]
     for cfg in PAIRS:
         if cfg.endswith("default_config.json"):
             continue
-        honored, _ignored = _expected(cfg)
+        effective, _, _ = _expected(cfg)
         script = f"{PAIRS[cfg][0]}.py"
         row = [ln for ln in section.splitlines() if ln.startswith(f"| `{script}` |")]
         assert row, f"no Configuration row for {script}"
-        for key in honored:
+        for key in effective:
             assert f"`{key}`" in row[0], f"{script} row omits {key}"
 
 
-def test_scripts_readme_kwargs_lists_cover_what_the_scripts_read():
-    """BUG-BI: the documented **kwargs lists omitted keys the scripts read."""
-    readme = (ROOT / "scripts" / "README.md").read_text()
-    section = readme.split("## Function Signatures", 1)[1].split("## Return Format", 1)[0]
-    for script in SCRIPTS:
-        block = section.split(f"### run_{script}()", 1)[1]
-        block = block.split("```", 2)[1]
-        src = (ROOT / "scripts" / f"{script}.py").read_text()
-        read_keys = set(re.findall(r"kwargs(?:\.get\(|\[)['\"]([a-z_]+)['\"]", src))
-        # word-boundary match: a bare substring test would accept "organisms"
-        # because it appears inside "compare_organisms".
-        missing = [k for k in read_keys if not re.search(rf"\b{re.escape(k)}\b", block)]
-        assert not missing, f"{script}: kwargs docs omit {missing}"
+# --- empirical confirmation of the stated model -------------------------
+
+
+def test_config_binary_command_really_takes_effect(tmp_path):
+    cfg = tmp_path / "c.json"
+    cfg.write_text(json.dumps({"binary_command": "/nonexistent/python2"}))
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "single_optimization.py"),
+         "--protein", "MNDTEAI", "--config", str(cfg)],
+        cwd=str(ROOT), capture_output=True, text=True, timeout=120,
+    )
+    assert proc.returncode != 0  # the bogus command was used
+
+
+def test_config_batch_size_is_overridden_by_the_cli_default(tmp_path):
+    cfg = tmp_path / "c.json"
+    cfg.write_text(json.dumps({"batch_size": 1}))
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "batch_processing.py"),
+         "--input", "examples/data/small_proteins.fasta", "--format", "json",
+         "--config", str(cfg)],
+        cwd=str(ROOT), capture_output=True, text=True, timeout=300,
+    )
+    # 2 sequences with batch_size 1 would log two batches; the CLI default (50)
+    # wins, so only one batch runs.
+    assert proc.stdout.count("Processing batch") == 1

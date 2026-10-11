@@ -1,13 +1,5 @@
 {
   "_description": "Configuration for single protein sequence mRNA optimization",
-  "_honored_keys": [
-    "binary_command",
-    "repo_path",
-    "script_name",
-    "valid_amino_acids",
-    "validate_sequences",
-    "verbose"
-  ],
   "_ignored_keys": [
     "format_results",
     "include_runtime",
@@ -15,7 +7,7 @@
     "min_length",
     "save_intermediate"
   ],
-  "_config_note": "Honored keys are read via config[...] / config.get(...) in the target script; _ignored_keys are accepted but have no effect.",
+  "_config_note": "Scripts merge {**DEFAULT_CONFIG, **config, **kwargs} where kwargs always carries the CLI value (including its default), so a CLI-bound key can never be set from the config file. _effective_keys really change behaviour; _read_but_overridden_keys are read then overwritten by the CLI default; _ignored_keys are never read.",
   "_source": "Extracted from examples/use_case_1_single_optimization.py",
   "repo_path": "repo/LinearDesign",
   "binary_command": "python2",
@@ -31,5 +23,15 @@
     "include_runtime": true,
     "format_results": true,
     "save_intermediate": false
-  }
+  },
+  "_effective_keys": [
+    "binary_command",
+    "script_name",
+    "valid_amino_acids",
+    "validate_sequences"
+  ],
+  "_read_but_overridden_keys": [
+    "repo_path",
+    "verbose"
+  ]
 }

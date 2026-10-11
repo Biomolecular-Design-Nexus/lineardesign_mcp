@@ -1,11 +1,5 @@
 {
   "_description": "Configuration for organism-specific codon usage optimization",
-  "_honored_keys": [
-    "binary_command",
-    "lambda_value",
-    "repo_path",
-    "script_name"
-  ],
   "_ignored_keys": [
     "default",
     "default_organisms",
@@ -22,7 +16,7 @@
     "validate_sequences",
     "yeast"
   ],
-  "_config_note": "Honored keys are read via config[...] / config.get(...) in the target script; _ignored_keys are accepted but have no effect.",
+  "_config_note": "Scripts merge {**DEFAULT_CONFIG, **config, **kwargs} where kwargs always carries the CLI value (including its default), so a CLI-bound key can never be set from the config file. _effective_keys really change behaviour; _read_but_overridden_keys are read then overwritten by the CLI default; _ignored_keys are never read.",
   "_source": "Extracted from examples/use_case_3_codon_usage_optimization.py",
   "repo_path": "repo/LinearDesign",
   "binary_command": "python2",
@@ -61,5 +55,13 @@
     "show_organism_comparison": true,
     "include_codon_table_info": false,
     "format_detailed_results": true
-  }
+  },
+  "_effective_keys": [
+    "binary_command",
+    "script_name"
+  ],
+  "_read_but_overridden_keys": [
+    "lambda_value",
+    "repo_path"
+  ]
 }

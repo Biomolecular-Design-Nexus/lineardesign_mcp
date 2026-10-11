@@ -1,12 +1,5 @@
 {
   "_description": "Default configuration for all LinearDesign MCP scripts",
-  "_honored_keys": [
-    "batch_size",
-    "binary_command",
-    "repo_path",
-    "script_name",
-    "valid_amino_acids"
-  ],
   "_ignored_keys": [
     "continue_on_error",
     "default_format",
@@ -28,7 +21,7 @@
     "timeout_seconds",
     "timestamp_format"
   ],
-  "_config_note": "Honored keys are read via config[...] / config.get(...) in the target script; _ignored_keys are accepted but have no effect.",
+  "_config_note": "Scripts merge {**DEFAULT_CONFIG, **config, **kwargs} where kwargs always carries the CLI value (including its default), so a CLI-bound key can never be set from the config file. _effective_keys really change behaviour; _read_but_overridden_keys are read then overwritten by the CLI default; _ignored_keys are never read.",
   "_source": "Common defaults extracted from all use cases",
   "lineardesign": {
     "repo_path": "repo/LinearDesign",
@@ -67,5 +60,14 @@
     "continue_on_error": true,
     "log_errors": true,
     "max_retries": 3
-  }
+  },
+  "_effective_keys": [
+    "binary_command",
+    "script_name",
+    "valid_amino_acids"
+  ],
+  "_read_but_overridden_keys": [
+    "batch_size",
+    "repo_path"
+  ]
 }

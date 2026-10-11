@@ -21,18 +21,19 @@ Clean, self-contained scripts extracted from use cases for MCP tool wrapping.
 
 ## Configuration
 
-`configs/*.json` are accepted via `--config`, but each file only **honours**
-the keys its script reads via `config[...]` / `config.get(...)` — listed in the
-file's own `_honored_keys`; keys in `_ignored_keys` are
-accepted and silently have no effect. Precedence is
-`default < config file < explicit CLI flag`.
+`configs/*.json` are accepted via `--config`, but the scripts merge
+`{**DEFAULT_CONFIG, **config, **kwargs}`, and `kwargs` always carries the CLI value
+**including its default**. A key that is CLI-bound therefore can never be set from
+the config file: it is read and then overwritten. Only the keys listed below change
+behaviour; each file records the full split in `_effective_keys`,
+`_read_but_overridden_keys` and `_ignored_keys`.
 
-| Script | Honoured config keys |
+| Script | Keys that really take effect |
 |---|---|
-| `single_optimization.py` | `binary_command`, `repo_path`, `script_name`, `valid_amino_acids`, `validate_sequences`, `verbose` |
-| `lambda_optimization.py` | `binary_command`, `repo_path`, `script_name` |
-| `codon_usage_optimization.py` | `binary_command`, `lambda_value`, `repo_path`, `script_name` |
-| `batch_processing.py` | `batch_size`, `binary_command`, `lambda_value`, `repo_path`, `script_name`, `verbose` |
+| `single_optimization.py` | `binary_command`, `script_name`, `valid_amino_acids`, `validate_sequences` |
+| `lambda_optimization.py` | `binary_command`, `script_name` |
+| `codon_usage_optimization.py` | `binary_command`, `script_name` |
+| `batch_processing.py` | `binary_command`, `script_name` |
 
 `configs/default_config.json` is a reference bundle: only the keys that also
 appear in a script's own defaults take effect there.
