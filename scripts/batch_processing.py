@@ -136,7 +136,8 @@ def run_batch_processing(
     # Save output files if requested
     output_files = {}
     if output_file:
-        output_files = _save_batch_output(all_results, statistics_data, output_file, config)
+        output_files = _save_batch_output(all_results, statistics_data, output_file, config,
+                                          output_is_dir=bool(config.get('output_is_dir')))
 
     return {
         "results": all_results,
@@ -409,14 +410,25 @@ def _format_batch_results(results: List[Dict[str, Any]], statistics_data: Dict[s
     return '\n'.join(output)
 
 def _save_batch_output(results: List[Dict[str, Any]], statistics_data: Dict[str, Any],
-                      output_path: Union[str, Path], config: Dict[str, Any]) -> Dict[str, str]:
-    """Save batch results in specified format(s)."""
+                      output_path: Union[str, Path], config: Dict[str, Any],
+                      output_is_dir: bool = False) -> Dict[str, str]:
+    """Save batch results in specified format(s).
+
+    ``output_is_dir`` is set by --output-dir. Without it the target is
+    classified by Path.suffix, which misreads a dotted directory
+    (e.g. /tmp/tmp.ab12 or results/v1.0) as a file (BUG-CI).
+    """
     output_path = Path(output_path)
     format_type = config.get('format', 'text')
     output_files = {}
 
     # Ensure output directory exists
-    if output_path.suffix:
+    if output_is_dir:
+        # output_path is a directory: write batch_results.<ext> inside it
+        output_path.mkdir(parents=True, exist_ok=True)
+        base_path = output_path / "batch_results"
+        base_dir = output_path
+    elif output_path.suffix:
         # output_path is a file
         output_path.parent.mkdir(parents=True, exist_ok=True)
         base_path = output_path.with_suffix('')
@@ -575,6 +587,9 @@ def main():
         kwargs['format'] = 'all'
     elif args.format is not None:
         kwargs['format'] = args.format
+    if args.output_dir:
+        # tell the writer that the target is a directory (BUG-CI)
+        kwargs['output_is_dir'] = True
     if args.comprehensive:
         kwargs['comprehensive'] = True
     if args.lambda_range:
