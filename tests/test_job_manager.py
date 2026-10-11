@@ -157,3 +157,24 @@ def test_metadata_writes_are_atomic_under_concurrent_reads(tmp_path):
         thread.join(timeout=5)
 
     assert not failures, f"observed a torn metadata read: {failures[:1]}"
+
+
+def test_max_concurrent_jobs_is_enforced(tmp_path):
+    """BUG-CC: max_concurrent_jobs was stored but never used, so every
+    submitted job started immediately."""
+    manager = JobManager(jobs_dir=tmp_path, max_concurrent_jobs=1)
+    ids = [manager.submit_job(str(FIXTURES / "slow_job.py"), {}, f"s{i}")["job_id"]
+           for i in range(3)]
+    try:
+        deadline = time.time() + 15
+        while time.time() < deadline:
+            states = [manager.get_job_status(i)["status"] for i in ids]
+            if states.count("running") == 1 and states.count("pending") == 2:
+                break
+            time.sleep(0.2)
+        states = [manager.get_job_status(i)["status"] for i in ids]
+        assert states.count("running") == 1, states
+        assert states.count("pending") == 2, states
+    finally:
+        for job_id in ids:
+            manager.cancel_job(job_id)

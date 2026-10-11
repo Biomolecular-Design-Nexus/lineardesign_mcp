@@ -56,6 +56,9 @@ class JobManager:
         self.jobs_dir = jobs_dir or Path(__file__).parent.parent.parent / "jobs"
         self.jobs_dir.mkdir(parents=True, exist_ok=True)
         self.max_concurrent_jobs = max_concurrent_jobs
+        # Limits how many jobs actually run at once; extra submissions stay
+        # PENDING until a slot frees (BUG-CC: the parameter used to be unused).
+        self._slots = threading.Semaphore(max(1, int(max_concurrent_jobs)))
         self._running_jobs: Dict[str, subprocess.Popen] = {}
         self._job_threads: Dict[str, threading.Thread] = {}
         self._lock = threading.Lock()
@@ -129,14 +132,19 @@ class JobManager:
         thread.start()
 
     def _execute_job(self, job_id: str):
-        """Execute a job in the background."""
+        """Execute a job in the background, respecting max_concurrent_jobs."""
+        with self._slots:
+            metadata = self._load_metadata(job_id)
+            if not metadata:
+                return
+            # A job cancelled while it was still PENDING must not start.
+            if metadata.status == JobStatus.CANCELLED:
+                return
+            self._execute_job_locked(job_id, metadata)
+
+    def _execute_job_locked(self, job_id: str, metadata: JobMetadata):
         job_dir = self.jobs_dir / job_id
         log_file = job_dir / "job.log"
-
-        # Load and update metadata
-        metadata = self._load_metadata(job_id)
-        if not metadata:
-            return
 
         metadata.status = JobStatus.RUNNING
         metadata.started_at = datetime.now().isoformat()
