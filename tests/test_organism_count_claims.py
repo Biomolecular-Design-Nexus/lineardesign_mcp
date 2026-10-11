@@ -26,3 +26,4 @@ def test_no_doc_claims_more_usable_organisms_than_exist():
             if int(n) >= available:
                 problems.append((doc, f">{n} organisms", available))
     assert not problems, f"claims exceed the {available} usable organisms: {problems}"
+

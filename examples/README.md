@@ -53,7 +53,7 @@ python examples/use_case_4_batch_processing.py --input examples/data/test_sequen
 ### Core Data Files
 - `test_sequences.fasta`: Test protein sequences from LinearDesign repository
 - `single_protein.txt`: Single protein sequence for basic testing
-- `multiple_proteins.fasta`: Multiple protein sequences including SARS-CoV-2 spike protein fragment
+- `multiple_proteins.fasta`: Multiple protein sequences including a full-length SARS-CoV-2 spike fragment (1273 aa -- exceeds the algorithm's practical limit; see README "Sequence Length Limit")
 
 ### Codon Usage Tables
 - `codon_usage_freq_table_human.csv`: Human codon usage frequencies
@@ -85,7 +85,9 @@ python examples/use_case_4_batch_processing.py --input examples/data/test_sequen
 ### Minimum Free Energy (MFE)
 - **Units**: kcal/mol
 - **Lower values**: More stable RNA secondary structure
-- **Typical range**: -50 to 0 kcal/mol for mRNA sequences
+- **Range depends on length**: a 7 aa peptide gives ~-1 and a 238 aa protein
+  ~-430 kcal/mol (measured), so there is no single "typical range" -- compare
+  MFE only between sequences of similar length.
 
 ## Quick Start
 
