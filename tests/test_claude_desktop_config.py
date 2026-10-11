@@ -41,3 +41,13 @@ def test_absolute_invocation_works_from_an_unrelated_directory(tmp_path):
         cwd="/tmp", stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60,
     )
     assert proc.returncode in (0, 124), proc.stderr[-400:]
+
+
+def test_claude_code_add_commands_avoid_unreliable_substitutions():
+    """BUG-AK: `$(which python)` is empty unless ./env is activated, and the
+    command then fails with 'Command is required' (rc=1)."""
+    readme = (ROOT / "README.md").read_text()
+    add_lines = [ln for ln in readme.splitlines() if "claude mcp add" in ln]
+    assert add_lines, "no `claude mcp add` example found"
+    bad = [ln for ln in add_lines if "$(which python)" in ln or "$(pwd)" in ln]
+    assert not bad, f"unreliable path substitution in: {bad}"

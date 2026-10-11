@@ -460,9 +460,10 @@ print(job_manager.list_jobs())
 
 #### Claude Code Connection Issues
 ```bash
-# Remove and re-add server
+# Remove and re-add server (use absolute paths; see the note below)
 claude mcp remove LinearDesign
-claude mcp add LinearDesign -- $(which python) $(pwd)/src/server.py
+claude mcp add LinearDesign -- /ABSOLUTE/PATH/TO/lineardesign_mcp/env/bin/python \
+    /ABSOLUTE/PATH/TO/lineardesign_mcp/src/server.py
 
 # Check server health
 claude mcp list
@@ -470,6 +471,12 @@ claude mcp list
 # Test in isolation
 fastmcp dev inspector src/server.py
 ```
+
+Do **not** use `$(which python) $(pwd)/src/server.py` here: `$(which python)` is
+empty unless `./env` is activated, and `claude mcp add` then fails with
+`Command is required` (verified: rc=1). The absolute-path form above is the one
+that was verified end-to-end (`claude mcp add` → `claude mcp list` shows
+`✔ Connected` → `claude mcp remove`).
 
 #### Permission Errors
 ```bash
