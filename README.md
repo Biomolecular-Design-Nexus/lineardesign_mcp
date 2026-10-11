@@ -167,7 +167,7 @@ Claude Code allows you to reference files and directories using `@` syntax:
 | `@examples/data/single_protein.txt` | Reference a specific input file |
 | `@examples/data/small_proteins.fasta` | Reference a FASTA file |
 | `@configs/single_optimization_config.json` | Reference a config file |
-| `@results/` | Reference output directory |
+| `@results/` | Output directory (gitignored; created on first run) |
 
 ## Available Tools
 
