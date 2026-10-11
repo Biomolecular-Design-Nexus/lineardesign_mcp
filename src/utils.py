@@ -156,11 +156,24 @@ def safe_json_loads(json_str: str) -> Dict[str, Any]:
         return {"error": f"JSON parse error: {e}"}
 
 
-# NOTE: the two helpers below have no callers (verified with
-# `git grep -n "format_error_response\|format_success_response"`); the live
-# MCP tools build their own payloads and return {"status", "error"} on
-# failure -- without the `error_type` key this helper would add. Kept for
-# now rather than deleted, per the LD-007 (src/tools) precedent.
+# NOTE: this module has several helpers with no callers anywhere in the
+# repository (verified with
+# `for f in validate_input_file standardize_output_path safe_json_loads
+#   format_error_response format_success_response load_config
+#   estimate_processing_time count_sequences_in_file; do
+#   git grep -n "$f" -- src scripts examples; done`):
+#   validate_input_file, standardize_output_path, safe_json_loads,
+#   format_error_response, format_success_response, load_config,
+#   estimate_processing_time, count_sequences_in_file
+# (get_config_path is only called by the unused load_config.)
+#
+# Two consequences worth knowing:
+#   * format_error_response would add an `error_type` key, but the live MCP
+#     tools return {"status", "error"} -- see README/step6.
+#   * estimate_processing_time embeds a hard-coded 30 s sync/submit threshold
+#     that no longer matches the measured runtimes (a 300 aa input needs
+#     ~68 s) -- see README "Sequence Length Limit".
+# Kept rather than deleted, per the LD-007 (src/tools) precedent.
 def format_error_response(error: Union[str, Exception], context: str = "") -> Dict[str, Any]:
     """
     Format error response for MCP tools.
