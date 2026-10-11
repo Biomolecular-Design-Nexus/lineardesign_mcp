@@ -23,8 +23,7 @@ src/
 │   └── __init__.py
 └── jobs/
     ├── __init__.py
-    ├── manager.py         # Job queue management for async tasks
-    └── store.py           # Job state persistence (future)
+    └── manager.py         # Job queue management for async tasks
 ```
 
 ### API Design Philosophy
@@ -35,7 +34,7 @@ src/
 
 **Job Management:**
 - Background job execution with unique job IDs
-- Real-time status monitoring and log streaming
+- Polled status monitoring (`get_job_status`) and on-demand log retrieval (`get_job_log`)
 - Persistent job state across server restarts
 - Comprehensive error handling and recovery
 
@@ -464,7 +463,7 @@ Use submit_comprehensive_analysis with input_data "research_sequences.fasta"
    → For >100 sequences, background processing
 
 4. Monitor: Use get_job_status to track progress
-   → Real-time status updates
+   → Poll `get_job_status` for updates
 
 5. Results: Use get_job_result when completed
    → Comprehensive statistics and analysis

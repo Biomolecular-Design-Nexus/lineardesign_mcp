@@ -115,3 +115,24 @@ def test_all_json_blocks_in_the_docs_parse():
                 json.loads(block)
             except Exception as exc:  # noqa: BLE001 - report every bad block
                 raise AssertionError(f"{doc}: json block {i} does not parse: {exc}") from exc
+
+
+def test_api_doc_does_not_claim_log_streaming():
+    """BUG-BV: logs are fetched on demand (tail of job.log), not streamed."""
+    text = API_DOC.read_text().lower()
+    assert "log streaming" not in text
+    assert "real-time" not in text
+
+
+def test_api_doc_structure_lists_only_existing_files():
+    """BUG-BV: the Architecture tree listed a non-existent src/jobs/store.py."""
+    import re
+    tree = API_DOC.read_text().split("### MCP Server Structure", 1)[1].split("```", 2)[1]
+    missing = [name for name in re.findall(r"([A-Za-z0-9_]+\.py)", tree)
+               if not list(ROOT.rglob(name))]
+    assert not missing, f"structure tree lists non-existent files: {missing}"
+
+
+def test_readme_features_do_not_claim_log_streaming():
+    features = (ROOT / "README.md").read_text().split("## Features", 1)[1].split("## Quick Start", 1)[0]
+    assert "log streaming" not in features.lower()

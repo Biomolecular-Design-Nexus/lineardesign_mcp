@@ -35,7 +35,7 @@ Provides both synchronous (fast) and asynchronous (background) APIs for protein-
 
 📊 **Job Management**
 - Job status tracking with job IDs (poll get_job_status)
-- Persistent job state and log streaming
+- Persistent job state and on-demand log retrieval (poll `get_job_log`)
 - Comprehensive error handling and recovery
 
 ## Quick Start
