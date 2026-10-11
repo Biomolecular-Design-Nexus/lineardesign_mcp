@@ -158,7 +158,8 @@ def optimize_single_sequence(
     """
     Optimize a single protein sequence to mRNA using LinearDesign.
 
-    Fast operation suitable for single sequences (~0.003s per sequence).
+    Fast operation for short sequences (~0.06s for a 7 aa peptide); the
+    runtime grows steeply with sequence length.
 
     Args:
         input_data: Protein sequence string or path to file containing sequence
@@ -171,7 +172,8 @@ def optimize_single_sequence(
 
     Example:
         optimize_single_sequence(input_data="MNDTEAI", verbose=True)
-        → Returns: {"result": {"mRNA": "AUGAACGAUACGGAGGCGAUC", "MFE": -1.1, "CAI": 0.695}, ...}
+        → Returns: {"status": "success", "result": {"mrna_sequence":
+          "AUGAACGAUACGGAGGCGAUC", "folding_free_energy": -1.1, "cai": 0.695}, ...}
     """
     try:
         # Use provided protein sequence or input_data
@@ -205,7 +207,8 @@ def optimize_lambda_tuning(
     """
     Optimize sequences with lambda parameter tuning for small datasets.
 
-    Fast operation for single lambda values (~0.045s per sequence).
+    Fast operation for single lambda values (~0.033s per sequence per lambda
+    on short peptides).
     For large lambda ranges or many sequences, use submit_lambda_optimization.
 
     Args:
@@ -220,7 +223,7 @@ def optimize_lambda_tuning(
         Dictionary with optimization results for each lambda value
 
     Example:
-        optimize_lambda_tuning(sequences="MNDTEAI,MLDQVNKLKYPEVSLT", lambda_value=3.0)
+        optimize_lambda_tuning(input_data="MNDTEAI,MLDQVNKLKYPEVSLT", lambda_value=3.0)
         → Returns comparative results showing MFE vs CAI trade-offs
     """
     try:
@@ -258,7 +261,8 @@ def optimize_codon_usage(
     """
     Optimize sequences for organism-specific codon usage.
 
-    Fast operation for single organisms (~0.05s per sequence per organism).
+    Fast operation for single organisms (~0.04s per sequence per organism on
+    short peptides).
     For multi-organism comparisons, use submit_codon_optimization for better performance.
 
     Args:
@@ -274,7 +278,7 @@ def optimize_codon_usage(
         Dictionary with organism-specific optimization results
 
     Example:
-        optimize_codon_usage(protein="MNDTEAI", organism="yeast", verbose=True)
+        optimize_codon_usage(input_data="MNDTEAI", organism="yeast", verbose=True)
         → Returns yeast-optimized mRNA with organism-specific CAI
     """
     try:
