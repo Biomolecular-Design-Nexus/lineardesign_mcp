@@ -282,7 +282,7 @@ Use get_job_result with job_id "abc123"
 Use batch_process_small with input_data "@examples/data/small_proteins.fasta" and output_format "csv"
 
 # Large batch (background)
-Use submit_batch_processing with input_data "@examples/data/multiple_proteins.fasta" and output_format "all"
+Use submit_batch_processing with input_data "@examples/data/test_sequences.fasta" and output_format "all"
 ```
 
 ## Supported Organisms
@@ -308,7 +308,7 @@ The `examples/data/` directory contains sample datasets for testing:
 | `single_protein.txt` | Single test protein (MNDTEAI) | 7 chars | Single optimization |
 | `small_proteins.fasta` | Small FASTA with 2 proteins | 2 sequences | Batch processing |
 | `test_sequences.fasta` | Test sequences (MPNTLACP, MLDQVNKLKYPEVSLT) | 2 sequences | Lambda optimization |
-| `multiple_proteins.fasta` | Proteins incl. a full-length SARS-CoV-2 spike fragment | 3 sequences | Large batch processing |
+| `multiple_proteins.fasta` | Proteins incl. a full-length SARS-CoV-2 spike fragment | 3 sequences | Parsing/format checks — the 1273 aa spike exceeds the limit below |
 | `codon_usage_freq_table_human.csv` | Human codon usage frequencies | - | Codon optimization |
 | `codon_usage_freq_table_yeast.csv` | Yeast codon usage frequencies | - | Codon optimization |
 | `coding_wheel.txt` | Genetic code mapping | - | Internal use |
@@ -325,6 +325,16 @@ ls -la @examples/data/
 ```
 
 ## Performance Guidelines
+
+### Sequence Length Limit
+
+The bundled LinearDesign binary has a practical length limit. Measured on this
+checkout: a **300 aa** sequence completes, a **~600 aa** input had not returned
+after 200 s, and the **1273 aa** SARS-CoV-2 spike in `multiple_proteins.fasta`
+prints only its `Input protein` line and emits no mRNA. When no mRNA comes
+back, the scripts now fail with an explicit "produced no mRNA sequence" error
+and a non-zero exit code rather than a `KeyError`. Split long proteins into
+domains and keep batch inputs within a few hundred residues.
 
 ### When to Use Sync API
 - **Short sequences (<50 aa)**: sub-second results
