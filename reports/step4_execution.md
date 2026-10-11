@@ -1,5 +1,8 @@
 # Step 4: Execution Results Report
 
+> **历史快照 / historical snapshot**：本文件记录当时的执行结果，度量与字段可能已过时；
+> 当前行为与接口以 `README.md` 和 `reports/step6_mcp_tools.md` 为准。
+
 ## Execution Information
 - **Execution Date**: 2024-12-24
 - **Total Use Cases**: 4

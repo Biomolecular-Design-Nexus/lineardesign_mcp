@@ -1,0 +1,41 @@
+"""Shipped reports must not contradict current behaviour (BUG-AF).
+
+README's Support section points at reports/step6_mcp_tools.md as the API
+documentation, so that file has to match the implementation. The remaining
+reports are historical snapshots and must say so and point at the current
+docs.
+"""
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+REPORTS = ROOT / "reports"
+API_DOC = REPORTS / "step6_mcp_tools.md"
+
+STALE_IN_API_DOC = [
+    r"0\.003s", r"0\.045s", r"0\.05s/seq", r"0\.046s", r"21\.65",
+    r'"mRNA"', r'"MFE"', r'"CAI"',
+    r"error_type", r'"progress":\s*45', r"Any size, instant results",
+    r"fastmcp, loguru",
+]
+HISTORICAL = [
+    "IMPLEMENTATION_SUMMARY.md",
+    "INTEGRATION_COMPLETE.md",
+    "step4_execution.md",
+    "step5_scripts.md",
+]
+
+
+def test_api_doc_has_no_stale_claims():
+    text = API_DOC.read_text()
+    hits = [pattern for pattern in STALE_IN_API_DOC if re.search(pattern, text)]
+    assert not hits, f"step6_mcp_tools.md still contains {hits}"
+
+
+def test_historical_reports_point_at_the_current_docs():
+    for name in HISTORICAL:
+        head = (REPORTS / name).read_text()[:700].lower()
+        assert "readme.md" in head, f"{name} does not point at README.md"
+        assert "historical" in head or "superseded" in head, (
+            f"{name} is not marked as a historical snapshot"
+        )

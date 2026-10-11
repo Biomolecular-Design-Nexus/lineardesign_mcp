@@ -1,5 +1,8 @@
 # LinearDesign MCP Server - Implementation Summary
 
+> **历史快照 / historical snapshot**：本文件记录当时的执行结果，度量与字段可能已过时；
+> 当前行为与接口以 `README.md` 和 `reports/step6_mcp_tools.md` 为准。
+
 ## 🎯 Mission Accomplished
 
 Successfully created a complete MCP (Model Context Protocol) server for LinearDesign mRNA optimization with both synchronous and asynchronous APIs.

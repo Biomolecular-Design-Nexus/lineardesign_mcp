@@ -1,12 +1,16 @@
 # Step 6: MCP Tools Documentation
 
+> **Status**: current API documentation for the implementation on `main`.
+> Runtime figures are end-to-end (CPU-only, `./env`) and depend strongly on
+> sequence length; see `README.md` for the measured tables.
+
 ## Server Information
 - **Server Name**: LinearDesign
 - **Version**: 1.0.0
 - **Created Date**: 2024-12-24
 - **Server Path**: `src/server.py`
 - **Package Manager**: mamba (preferred over conda)
-- **Dependencies**: fastmcp, loguru
+- **Dependencies**: fastmcp (see `requirements.txt`)
 
 ## Architecture
 
@@ -57,10 +61,10 @@ src/
 
 | Tool | Description | Source Script | Est. Runtime | Max Input |
 |------|-------------|---------------|--------------|-----------|
-| `optimize_single_sequence` | Single protein mRNA optimization | `single_optimization.py` | ~0.003s/seq | 1 sequence |
-| `optimize_lambda_tuning` | Lambda parameter optimization | `lambda_optimization.py` | ~0.045s/seq/λ | <5 λ values |
-| `optimize_codon_usage` | Organism-specific optimization | `codon_usage_optimization.py` | ~0.05s/seq/org | <3 organisms |
-| `batch_process_small` | Small batch processing | `batch_processing.py` | ~0.046s/seq | <100 sequences |
+| `optimize_single_sequence` | Single protein mRNA optimization | `single_optimization.py` | ~0.06s/seq (7 aa) | 1 sequence |
+| `optimize_lambda_tuning` | Lambda parameter optimization | `lambda_optimization.py` | ~0.033s/seq/λ | <5 λ values |
+| `optimize_codon_usage` | Organism-specific optimization | `codon_usage_optimization.py` | ~0.04s/seq/org | <3 organisms |
+| `batch_process_small` | Small batch processing | `batch_processing.py` | ~20 seq/s (7 aa) | <100 sequences |
 
 ### Tool Details
 
@@ -80,14 +84,14 @@ src/
 {
   "status": "success",
   "result": {
-    "mRNA": "AUGAACGAUACGGAGGCGAUC",
-    "MFE": -1.1,
-    "CAI": 0.695,
+    "mrna_sequence": "AUGAACGAUACGGAGGCGAUC",
+    "folding_free_energy": -1.1,
+    "cai": 0.695,
     "structure": "(((...)))",
     "protein": "MNDTEAI"
   },
   "metadata": {
-    "runtime": 0.003,
+    "runtime": 0.06,
     "algorithm": "LinearDesign"
   }
 }
@@ -118,21 +122,29 @@ Use optimize_single_sequence with input_data="MNDTEAI" and verbose true
 {
   "status": "success",
   "results": [
-    {
-      "lambda": 0.0,
-      "sequence": "MNDTEAI",
-      "mRNA": "AUGAACGAUACGGAGGCGAUC",
-      "MFE": -1.1,
-      "CAI": 0.695
-    }
+    [
+      {
+        "sequence_id": ">seq1",
+        "input_protein": "MNDTEAI",
+        "lambda": 0.0,
+        "mrna_sequence": "AUGAACGAUACGGAGGCGAUC",
+        "mrna_structure": "(((...)))",
+        "folding_free_energy": -1.1,
+        "energy_units": "kcal/mol",
+        "cai": 0.695
+      }
+    ]
   ],
-  "comparison": "Best λ=3.0 for MFE vs CAI balance"
+  "lambda_values": [0.0]
 }
 ```
+*(`results` is grouped per lambda value, so it is a list of lists — one inner
+list per lambda. This differs from `optimize_codon_usage`/`batch_process_small`,
+which return a flat list; see the open question in the round-3 handoff.)*
 
 **Example:**
 ```
-Use optimize_lambda_tuning with sequences "MNDTEAI,MLDQVNKLKYPEVSLT" and lambda_value 3.0
+Use optimize_lambda_tuning with input_data="MNDTEAI,MLDQVNKLKYPEVSLT" and lambda_value=3.0
 ```
 
 ---
@@ -165,8 +177,8 @@ Use optimize_lambda_tuning with sequences "MNDTEAI,MLDQVNKLKYPEVSLT" and lambda_
     {
       "organism": "yeast",
       "sequence": "MNDTEAI",
-      "mRNA": "AUGAACGAUACGGAGGCGAUC",
-      "CAI": 0.56,
+      "mrna_sequence": "AUGAACGAUACGGAGGCGAUC",
+      "cai": 0.56,
       "optimized_codons": 7
     }
   ]
@@ -175,7 +187,7 @@ Use optimize_lambda_tuning with sequences "MNDTEAI,MLDQVNKLKYPEVSLT" and lambda_
 
 **Example:**
 ```
-Use optimize_codon_usage with protein "MNDTEAI", organism "yeast", and verbose true
+Use optimize_codon_usage with input_data="MNDTEAI", organism="yeast", and verbose=true
 ```
 
 ---
@@ -200,7 +212,7 @@ Use optimize_codon_usage with protein "MNDTEAI", organism "yeast", and verbose t
   "results": [...],
   "statistics": {
     "total_sequences": 10,
-    "processing_rate": 21.65,
+    "sequences_per_second": 20.0,
     "avg_mfe": -2.4,
     "avg_cai": 0.72
   }
@@ -398,12 +410,12 @@ Use submit_comprehensive_analysis with input_data "research_sequences.fasta"
 ### Quick Single Optimization (Sync)
 ```
 1. Use optimize_single_sequence with input_data="MNDTEAI" and verbose true
-   → Returns: {"result": {"mRNA": "AUGAACGAUACGGAGGCGAUC", "MFE": -1.1, "CAI": 0.695}}
+   → Returns: {"status": "success", "result": {"mrna_sequence": "AUGAACGAUACGGAGGCGAUC", "folding_free_energy": -1.1, "cai": 0.695}}
 ```
 
 ### Lambda Parameter Comparison (Sync)
 ```
-1. Use optimize_lambda_tuning with sequences "MNDTEAI,MLDQVNKLKYPEVSLT" and lambda_value 3.0
+1. Use optimize_lambda_tuning with input_data="MNDTEAI,MLDQVNKLKYPEVSLT" and lambda_value=3.0
    → Returns: Comparative results for 2 sequences at λ=3.0
 ```
 
@@ -413,7 +425,7 @@ Use submit_comprehensive_analysis with input_data "research_sequences.fasta"
    → Returns: {"job_id": "abc123", "status": "submitted"}
 
 2. Monitor: Use get_job_status with job_id "abc123"
-   → Returns: {"status": "running", "progress": 45}
+   → Returns: {"status": "running", "job_id": "abc123", "job_name": "comprehensive_analysis", "submitted_at": "...", "started_at": "...", "completed_at": null}
 
 3. Logs: Use get_job_log with job_id "abc123" and tail 20
    → Returns: Recent execution logs
@@ -446,8 +458,7 @@ Use submit_comprehensive_analysis with input_data "research_sequences.fasta"
 ```json
 {
   "status": "error",
-  "error": "File not found: sequences.fasta",
-  "error_type": "FileNotFoundError"
+  "error": "File not found: sequences.fasta"
 }
 ```
 
@@ -460,7 +471,8 @@ Use submit_comprehensive_analysis with input_data "research_sequences.fasta"
 ## Performance Guidelines
 
 ### Sync API Recommendations
-- **Single sequences**: Any size, instant results
+- **Short sequences (<50 aa)**: sub-second results
+- **Full-length proteins (200+ aa)**: tens of seconds per sequence
 - **Lambda tuning**: <5 lambda values, <10 sequences
 - **Codon optimization**: <3 organisms, <20 sequences
 - **Batch processing**: <100 sequences
@@ -472,10 +484,10 @@ Use submit_comprehensive_analysis with input_data "research_sequences.fasta"
 - **Research pipelines**: Comprehensive analysis
 
 ### Processing Estimates
-- **Single optimization**: ~0.003s per sequence
-- **Lambda tuning**: ~0.045s per sequence per lambda value
-- **Codon optimization**: ~0.05s per sequence per organism
-- **Batch analysis**: ~21.65 sequences/second (with overhead)
+- **Single optimization**: ~0.06s per sequence (7 aa); ~25s for 238 aa
+- **Lambda tuning**: ~0.033s per sequence per lambda value (short peptides)
+- **Codon optimization**: ~0.04s per sequence per organism (short peptides)
+- **Batch analysis**: ~20 sequences/second (7 aa peptides); ~0.14/s on 238 aa proteins
 
 ## Installation & Usage
 
@@ -484,8 +496,8 @@ Use submit_comprehensive_analysis with input_data "research_sequences.fasta"
 # Prefer mamba over conda
 mamba activate ./env  # or: conda activate ./env
 
-# Dependencies already installed:
-# - fastmcp, loguru
+# Install the MCP server dependency:
+# - pip install -r requirements.txt   # fastmcp
 ```
 
 ### Server Startup

@@ -1,5 +1,8 @@
 # ✅ LinearDesign MCP Integration Complete
 
+> **历史快照 / historical snapshot**：本文件记录当时的执行结果，度量与字段可能已过时；
+> 当前行为与接口以 `README.md` 和 `reports/step6_mcp_tools.md` 为准。
+
 ## Summary
 
 The LinearDesign MCP server has been successfully tested and validated for production use with Claude Code. All integration tests pass, and the server is fully operational.
