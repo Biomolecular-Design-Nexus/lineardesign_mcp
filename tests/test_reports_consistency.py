@@ -77,3 +77,29 @@ def test_api_doc_has_no_blanket_under_30s_claim():
     text = API_DOC.read_text()
     assert "<30s" not in text and "< 30 seconds" not in text and "<30 seconds" not in text
     assert "Sequence Length Limit" in text or "length" in text.lower()
+
+
+def test_api_doc_parameter_tables_match_the_tool_signatures():
+    """BUG-BK: step6 documented an `organisms` param removed in BUG-Q."""
+    import inspect
+    import sys
+    sys.path.insert(0, str(ROOT / "src"))
+    import server
+
+    text = API_DOC.read_text()
+    problems = []
+    for section in __import__("re").split(r"\n#### ", text)[1:]:
+        name = section.split("\n", 1)[0].strip()
+        if not hasattr(server, name):
+            continue
+        block = __import__("re").search(r"\*\*Parameters:\*\*.*?\n((?:\|.*\n)+)", section)
+        documented = set()
+        if block:
+            for line in block.group(1).splitlines():
+                cells = [c.strip() for c in line.strip().strip("|").split("|")]
+                if cells and cells[0] not in ("Name", "") and not set(cells[0]) <= set("- "):
+                    documented.add(cells[0])
+        real = set(inspect.signature(getattr(server, name)).parameters)
+        if documented != real:
+            problems.append((name, sorted(real - documented), sorted(documented - real)))
+    assert not problems, f"step6 parameter tables drifted: {problems}"

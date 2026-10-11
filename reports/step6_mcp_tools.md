@@ -288,8 +288,11 @@ Use submit_lambda_optimization with input_data "sequences.fasta" and lambda_rang
 
 **Example:**
 ```
-Use submit_codon_optimization with input_data "proteins.fasta" and organisms ["human", "yeast", "ecoli"]
-→ Compares optimization across all three organisms
+Use submit_codon_optimization with input_data "proteins.fasta" and organisms ["human", "yeast"]
+→ Compares optimization across both organisms
+
+*(Only `human` and `yeast` ship a codon table; `ecoli`/`mouse` need a custom table —
+see README "Supported Organisms".)*
 ```
 
 ---
@@ -322,15 +325,16 @@ Use submit_batch_processing with input_data "large_dataset.fasta" and output_for
 |------|------|----------|---------|-------------|
 | input_data | str | Yes | - | FASTA file with sequences |
 | lambda_range | List[float] | No | [0,5,1] | Lambda values to test |
-| organisms | List[str] | No | ["human","yeast"] | Organisms for codon opt |
 | output_dir | str | No | None | Output directory |
 | job_name | str | No | auto | Job name |
 
 **Workflow:**
-1. Lambda parameter sweeps
-2. Multi-organism codon optimization
-3. Batch processing with statistics
-4. Comparative analysis reports
+1. Lambda parameter sweeps over the batch pipeline
+2. Batch processing with statistics, saving every output format
+
+*(Organism/codon comparison is a separate tool: `submit_codon_optimization`.
+An `organisms` parameter used to be accepted here but had no effect; it was
+removed in BUG-Q.)*
 
 **Example:**
 ```
