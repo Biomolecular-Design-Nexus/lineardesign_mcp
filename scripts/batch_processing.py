@@ -42,7 +42,7 @@ DEFAULT_CONFIG = {
     "validate_sequences": True,
     "valid_amino_acids": set('ACDEFGHIKLMNPQRSTVWY*'),
     "batch_size": 100,
-    "verbose": True,
+    "verbose": False,
     "supported_formats": ["csv", "json", "text"],
     "calculate_statistics": True
 }
@@ -523,13 +523,13 @@ def main():
                         help='Input FASTA file or directory with FASTA files')
 
     # Processing options
-    parser.add_argument('--lambda', type=float, default=0.0,
+    parser.add_argument('--lambda', type=float, default=None,
                         help='Lambda parameter value (default: 0.0)')
     parser.add_argument('--lambda-range', nargs=3, type=float, metavar=('START', 'STOP', 'STEP'),
                         help='Sweep a lambda range (used with --comprehensive)')
     parser.add_argument('--comprehensive', action='store_true',
                         help='Run every lambda in --lambda-range and save all output formats')
-    parser.add_argument('--batch-size', type=int, default=100,
+    parser.add_argument('--batch-size', type=int, default=None,
                         help='Number of sequences to process per batch (default: 100)')
 
     # Output options
@@ -539,13 +539,13 @@ def main():
     output_group.add_argument('--output-dir', type=str,
                         help='Directory for results (batch_results.{csv,json,txt})')
     parser.add_argument('--format', type=str, choices=['csv', 'json', 'text', 'all'],
-                        default='text', help='Output format (default: text)')
+                        default=None, help='Output format (default: text)')
 
     # Config options
     parser.add_argument('--config', '-c', help='Config file (JSON)')
-    parser.add_argument('--repo-path', type=str, default='repo/LinearDesign',
+    parser.add_argument('--repo-path', type=str, default=None,
                         help='Path to LinearDesign repository')
-    parser.add_argument('--verbose', '-v', action='store_true',
+    parser.add_argument('--verbose', '-v', action='store_true', default=None,
                         help='Include detailed timing information')
 
     args = parser.parse_args()
@@ -558,13 +558,21 @@ def main():
             config = flatten_config(json.load(f))
 
     # Prepare arguments
-    kwargs = {
-        'repo_path': args.repo_path,
-        'lambda_value': getattr(args, 'lambda'),
-        'batch_size': args.batch_size,
-        'format': 'all' if args.comprehensive else args.format,
-        'verbose': args.verbose
-    }
+    # Only forward flags the user actually passed, so --config can supply the
+    # rest (precedence: DEFAULT_CONFIG < config file < explicit CLI flag).
+    kwargs = {}
+    if args.verbose is not None:
+        kwargs['verbose'] = args.verbose
+    if args.repo_path is not None:
+        kwargs['repo_path'] = args.repo_path
+    if getattr(args, 'lambda') is not None:
+        kwargs['lambda_value'] = getattr(args, 'lambda')
+    if args.batch_size is not None:
+        kwargs['batch_size'] = args.batch_size
+    if args.comprehensive:
+        kwargs['format'] = 'all'
+    elif args.format is not None:
+        kwargs['format'] = args.format
     if args.comprehensive:
         kwargs['comprehensive'] = True
     if args.lambda_range:

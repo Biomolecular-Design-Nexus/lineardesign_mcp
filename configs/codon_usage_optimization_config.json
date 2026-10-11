@@ -16,7 +16,7 @@
     "validate_sequences",
     "yeast"
   ],
-  "_config_note": "Scripts merge {**DEFAULT_CONFIG, **config, **kwargs} where kwargs always carries the CLI value (including its default), so a CLI-bound key can never be set from the config file. _effective_keys really change behaviour; _read_but_overridden_keys are read then overwritten by the CLI default; _ignored_keys are never read.",
+  "_config_note": "Precedence: DEFAULT_CONFIG < config file < explicit CLI flag. Only _effective_keys change behaviour; _ignored_keys are never read by the script.",
   "_source": "Extracted from examples/use_case_3_codon_usage_optimization.py",
   "repo_path": "repo/LinearDesign",
   "binary_command": "python2",
@@ -58,10 +58,8 @@
   },
   "_effective_keys": [
     "binary_command",
-    "script_name"
-  ],
-  "_read_but_overridden_keys": [
     "lambda_value",
-    "repo_path"
+    "repo_path",
+    "script_name"
   ]
 }

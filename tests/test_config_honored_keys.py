@@ -55,23 +55,20 @@ def _always_overridden(script):
 
 
 def _expected(cfg):
+    """After BUG-BU only the flags actually passed reach kwargs, so a key the
+    script reads from config is effective."""
     keys = set(_flatten(json.loads((ROOT / cfg).read_text())))
-    reads, over = set(), set()
+    reads = set()
     for script in PAIRS[cfg]:
         reads |= _config_reads(script)
-        over |= _always_overridden(script)
-    effective = keys & reads - over
-    overridden = keys & reads & over
-    ignored = keys - effective - overridden
-    return sorted(effective), sorted(overridden), sorted(ignored)
+    return sorted(keys & reads), sorted(keys - reads)
 
 
 def test_config_metadata_matches_reality():
     for cfg in PAIRS:
         data = json.loads((ROOT / cfg).read_text())
-        effective, overridden, ignored = _expected(cfg)
+        effective, ignored = _expected(cfg)
         assert data.get("_effective_keys") == effective, f"{cfg}: effective drifted"
-        assert data.get("_read_but_overridden_keys") == overridden, f"{cfg}: overridden drifted"
         assert data.get("_ignored_keys") == ignored, f"{cfg}: ignored drifted"
 
 
@@ -81,7 +78,7 @@ def test_scripts_readme_lists_the_effective_keys():
     for cfg in PAIRS:
         if cfg.endswith("default_config.json"):
             continue
-        effective, _, _ = _expected(cfg)
+        effective, _ = _expected(cfg)
         script = f"{PAIRS[cfg][0]}.py"
         row = [ln for ln in section.splitlines() if ln.startswith(f"| `{script}` |")]
         assert row, f"no Configuration row for {script}"
@@ -103,15 +100,16 @@ def test_config_binary_command_really_takes_effect(tmp_path):
     assert proc.returncode != 0  # the bogus command was used
 
 
-def test_config_batch_size_is_overridden_by_the_cli_default(tmp_path):
+def test_config_values_now_really_apply(tmp_path):
+    """BUG-BU: config now beats the CLI default; explicit flags still win.
+
+    (The end-to-end precedence proof lives in tests/test_config_cli_precedence.py.)
+    """
     cfg = tmp_path / "c.json"
-    cfg.write_text(json.dumps({"batch_size": 1}))
+    cfg.write_text(json.dumps({"repo_path": "/nonexistent/LinearDesign"}))
     proc = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "batch_processing.py"),
-         "--input", "examples/data/small_proteins.fasta", "--format", "json",
-         "--config", str(cfg)],
-        cwd=str(ROOT), capture_output=True, text=True, timeout=300,
+        [sys.executable, str(ROOT / "scripts" / "single_optimization.py"),
+         "--protein", "MNDTEAI", "--config", str(cfg)],
+        cwd=str(ROOT), capture_output=True, text=True, timeout=120,
     )
-    # 2 sequences with batch_size 1 would log two batches; the CLI default (50)
-    # wins, so only one batch runs.
-    assert proc.stdout.count("Processing batch") == 1
+    assert proc.returncode != 0

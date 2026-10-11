@@ -424,14 +424,14 @@ def main():
     output_group = parser.add_mutually_exclusive_group()
     output_group.add_argument('--output', '-o', type=str,
                         help='Output file to save results')
-    parser.add_argument('--verbose', '-v', action='store_true',
+    parser.add_argument('--verbose', '-v', action='store_true', default=None,
                         help='Print detailed output including runtime')
     output_group.add_argument('--output-dir', type=str,
                         help='Directory for results (default file: codon_usage_optimization_results.txt)')
     parser.add_argument('--config', '-c', help='Config file (JSON)')
-    parser.add_argument('--lambda', type=float, default=0.0,
+    parser.add_argument('--lambda', type=float, default=None,
                         help='Lambda parameter value (default: 0.0)')
-    parser.add_argument('--repo-path', type=str, default='repo/LinearDesign',
+    parser.add_argument('--repo-path', type=str, default=None,
                         help='Path to LinearDesign repository')
 
     args = parser.parse_args()
@@ -445,11 +445,15 @@ def main():
             config = flatten_config(json.load(f))
 
     # Prepare arguments
-    kwargs = {
-        'repo_path': args.repo_path,
-        'lambda_value': getattr(args, 'lambda'),  # Handle 'lambda' keyword
-        'verbose': args.verbose
-    }
+    # Only forward flags the user actually passed, so --config can supply the
+    # rest (precedence: DEFAULT_CONFIG < config file < explicit CLI flag).
+    kwargs = {}
+    if args.verbose is not None:
+        kwargs['verbose'] = args.verbose
+    if args.repo_path is not None:
+        kwargs['repo_path'] = args.repo_path
+    if getattr(args, 'lambda') is not None:
+        kwargs['lambda_value'] = getattr(args, 'lambda')
 
     if args.protein:
         kwargs['protein'] = args.protein

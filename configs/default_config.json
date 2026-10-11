@@ -21,7 +21,7 @@
     "timeout_seconds",
     "timestamp_format"
   ],
-  "_config_note": "Scripts merge {**DEFAULT_CONFIG, **config, **kwargs} where kwargs always carries the CLI value (including its default), so a CLI-bound key can never be set from the config file. _effective_keys really change behaviour; _read_but_overridden_keys are read then overwritten by the CLI default; _ignored_keys are never read.",
+  "_config_note": "Precedence: DEFAULT_CONFIG < config file < explicit CLI flag. Only _effective_keys change behaviour; _ignored_keys are never read by the script.",
   "_source": "Common defaults extracted from all use cases",
   "lineardesign": {
     "repo_path": "repo/LinearDesign",
@@ -62,12 +62,10 @@
     "max_retries": 3
   },
   "_effective_keys": [
+    "batch_size",
     "binary_command",
+    "repo_path",
     "script_name",
     "valid_amino_acids"
-  ],
-  "_read_but_overridden_keys": [
-    "batch_size",
-    "repo_path"
   ]
 }
