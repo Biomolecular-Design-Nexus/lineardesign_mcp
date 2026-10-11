@@ -85,10 +85,24 @@ def test_tool_table_runtimes_agree_with_the_estimate_block():
 
 def test_features_batch_claim_is_a_true_lower_bound():
     readme = (ROOT / "README.md").read_text()
-    claim = re.search(r"batch processing \(([0-9]+)\+ sequences/second[^)]*\)", readme)
+    claim = re.search(r"batch processing \(~?([0-9]+)\+? sequences/second[^)]*\)", readme)
     assert claim, "no batch-throughput claim in Features"
     lower_bound = int(claim.group(1))
     per_sec = 1.0 / _estimate_block()["batch_per_seq"]
     assert lower_bound <= per_sec, (
         f"Features claims {lower_bound}+ seq/s but the estimate block implies only {per_sec:.1f}"
+    )
+
+
+def test_performance_guidance_is_length_aware():
+    """BUG-AE: a 238 aa sequence takes ~25s, not the short-peptide ~0.06s."""
+    readme = (ROOT / "README.md").read_text()
+    block = readme.split("### Performance Estimates", 1)[1].split("## ", 1)[0]
+    assert re.search(r"\b(length|aa|amino)\b", block.lower()), (
+        "Performance Estimates never mentions how runtime scales with length"
+    )
+    sync = readme.split("### When to Use Sync API", 1)[1].split("###", 1)[0]
+    assert "any size" not in sync.lower(), "still claims 'Any size, instant results'"
+    assert re.search(r"\b(length|aa)\b", sync.lower()), (
+        "When-to-Use guidance ignores sequence length"
     )

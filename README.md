@@ -24,10 +24,10 @@ Provides both synchronous (fast) and asynchronous (background) APIs for protein-
 - **Submit Tools**: Background jobs for large datasets (poll status by job ID)
 
 🔬 **Optimization Capabilities**
-- Single sequence optimization (~0.06s per sequence end-to-end)
+- Single sequence optimization (~0.06s for a 7 aa peptide; scales steeply with length)
 - Lambda parameter tuning for MFE vs CAI balance
 - Multi-organism codon optimization (human, yeast; ecoli/mouse via custom tables)
-- High-throughput batch processing (20+ sequences/second on small batches)
+- High-throughput batch processing (~20 sequences/second on short peptides)
 
 📊 **Job Management**
 - Job status tracking with job IDs (poll get_job_status)
@@ -297,11 +297,12 @@ ls -la @examples/data/
 ## Performance Guidelines
 
 ### When to Use Sync API
-- **Single sequences**: Any size, instant results
+- **Short sequences (<50 aa)**: sub-second results
 - **Small parameter sweeps**: <5 lambda values
 - **Few organisms**: <3 organism comparisons
 - **Small batches**: <100 sequences
-- **Interactive exploration**: Real-time feedback
+- **Full-length proteins (200+ aa)**: tens of seconds per sequence
+- **Interactive exploration**: Real-time feedback for short sequences only
 
 ### When to Use Submit API
 - **Extensive parameter sweeps**: >5 lambda values
@@ -312,16 +313,21 @@ ls -la @examples/data/
 
 ### Performance Estimates
 
-Measured end-to-end on this checkout (CPU-only, `./env`, median of 3 runs;
-each call includes the Python 2 wrapper startup, so single/few-sequence
-figures are startup-dominated). Re-measure with
+Runtime is dominated by sequence length. Measured end-to-end on this checkout
+(CPU-only, `./env`; each call includes the Python 2 wrapper startup, so short
+inputs are startup-dominated). Re-measure with
 `./env/bin/python tests/perf_smoke.py`.
 
 ```
+# short peptides (7 aa)
 Single optimization:    ~0.06s per sequence
 Lambda tuning:         ~0.033s per sequence per lambda
 Codon optimization:    ~0.04s per sequence per organism
-Batch processing:      ~20 sequences/second (2-sequence fixture)
+Batch processing:      ~20 sequences/second
+
+# full-length proteins
+Single optimization:    ~25s for a 238 aa sequence
+Batch processing:       ~0.14 sequences/second (5 real proteins, up to 238 aa)
 ```
 
 ## Error Handling
