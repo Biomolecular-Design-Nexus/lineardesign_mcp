@@ -344,14 +344,14 @@ domains and keep batch inputs within a few hundred residues.
 ### When to Use Sync API
 - **Short sequences (<50 aa)**: sub-second results
 - **Small parameter sweeps**: <5 lambda values
-- **Few organisms**: <3 organism comparisons
+- **Few organisms**: at most the two bundled ones (human, yeast)
 - **Small batches**: <100 sequences
-- **Full-length proteins (200+ aa)**: tens of seconds per sequence
 - **Interactive exploration**: Real-time feedback for short sequences only
 
 ### When to Use Submit API
+- **Full-length proteins (200+ aa)**: tens of seconds per sequence (see above)
 - **Extensive parameter sweeps**: >5 lambda values
-- **Multi-organism analysis**: both bundled organisms (human, yeast)
+- **Multi-organism analysis**: comparing the bundled organisms
 - **Large datasets**: >100 sequences
 - **Research pipelines**: Comprehensive analysis
 - **Long-running tasks**: Expected >30 seconds

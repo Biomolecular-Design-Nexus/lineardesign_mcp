@@ -69,3 +69,12 @@ def test_examples_readme_only_references_processable_inputs():
     too_long = {n: lengths.get(n) for n in referenced
                 if n.endswith(".fasta") and lengths.get(n, 0) > PRACTICAL_LIMIT}
     assert not too_long, f"examples/README.md uses unprocessable inputs: {too_long}"
+
+
+def test_long_proteins_are_routed_to_the_submit_api():
+    """BUG-BO: 200+ aa takes tens of seconds, so it belongs under Submit API."""
+    readme = (ROOT / "README.md").read_text()
+    sync = readme.split("### When to Use Sync API", 1)[1].split("### ", 1)[0]
+    submit = readme.split("### When to Use Submit API", 1)[1].split("### ", 1)[0]
+    assert "Full-length" not in sync, "long proteins listed as a sync-API use case"
+    assert "Full-length" in submit
