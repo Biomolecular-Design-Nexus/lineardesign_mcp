@@ -204,7 +204,7 @@ def _run_lineardesign_batch(sequences: List[Tuple[str, str]], config: Dict[str, 
             raise RuntimeError(f"LinearDesign failed: {stderr}")
 
         # Parse output with enhanced metrics
-        results = _parse_batch_output(stdout, sequences, config['lambda_value'], batch_runtime, config)
+        results = _ensure_mrna_present(_parse_batch_output(stdout, sequences, config['lambda_value'], batch_runtime, config))
 
         return results
 
@@ -492,6 +492,24 @@ def resolve_output_target(args, default_filename):
         out_dir.mkdir(parents=True, exist_ok=True)
         return str(out_dir / default_filename)
     return args.output
+
+
+def _ensure_mrna_present(parsed):
+    """Raise a clear error when LinearDesign returned no mRNA sequence.
+
+    The upstream binary emits no result (and still exits 0) for very long
+    inputs: a 300 aa sequence works, ~600 aa exceeds 200 s, and a 1273 aa
+    spike prints only the "Input protein" line. Without this check the caller
+    saw a bare KeyError: 'mrna_sequence'.
+    """
+    records = parsed if isinstance(parsed, list) else [parsed]
+    if not records or any("mrna_sequence" not in record for record in records):
+        raise RuntimeError(
+            "LinearDesign produced no mRNA sequence for at least one input; the "
+            "algorithm returns no output for very long sequences (a 300 aa "
+            "sequence works; longer inputs may hang or yield nothing)"
+        )
+    return parsed
 
 
 def main():
