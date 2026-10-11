@@ -23,3 +23,5 @@ test_results/
 # local, non-shipped tooling (present in the working copy only)
 /env_py2/
 /external_tests/
+# machine-generated integration report (rewritten on every run)
+reports/integration_test_results.json

@@ -74,3 +74,13 @@ def test_aggregator_returns_zero_when_everything_passes(monkeypatch):
     monkeypatch.setattr(agg.MCPTestRunner, "run_all_tests",
                         lambda self: {"summary": {"ready_for_production": True, "tests": {}}})
     assert agg.main() == 0
+
+
+def test_integration_runner_exits_zero_when_all_tests_pass():
+    """BUG-AM: run_all_tests() used to return None, so the runner always exited 1."""
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "tests" / "run_integration_tests.py")],
+        cwd=str(ROOT), capture_output=True, text=True, timeout=900,
+    )
+    assert proc.returncode == 0, proc.stdout[-2000:]
+    assert "Ready for Production: ✅ Yes" in proc.stdout

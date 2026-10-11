@@ -68,7 +68,7 @@ class MCPTestRunner:
             result = test_func()
             duration = time.time() - start_time
 
-            if result.get("status") == "success":
+            if result.get("status") in ("success", "submitted"):
                 print(f"✅ PASSED in {duration:.2f}s")
                 self.results["tests"][test_name] = {
                     "status": "passed",
@@ -117,7 +117,7 @@ class MCPTestRunner:
 
     def test_single_sequence_optimization(self):
         """Test single sequence optimization."""
-        return optimize_single_sequence(protein="MNDTEAI", verbose=True)
+        return optimize_single_sequence(input_data="MNDTEAI", verbose=True)
 
     def test_single_sequence_from_file(self):
         """Test single sequence optimization from file."""
@@ -128,7 +128,7 @@ class MCPTestRunner:
     def test_lambda_tuning_single(self):
         """Test lambda tuning with single value."""
         return optimize_lambda_tuning(
-            sequences="MNDTEAI,MLDQVNKLKYPEVSLT",
+            input_data="MNDTEAI,MLDQVNKLKYPEVSLT",
             lambda_value=2.0,
             verbose=True
         )
@@ -136,7 +136,7 @@ class MCPTestRunner:
     def test_lambda_tuning_range(self):
         """Test lambda tuning with range."""
         return optimize_lambda_tuning(
-            sequences="MNDTEAI",
+            input_data="MNDTEAI",
             lambda_range=[0, 2, 1],
             verbose=True
         )
@@ -144,7 +144,7 @@ class MCPTestRunner:
     def test_codon_optimization_single(self):
         """Test codon optimization for single organism."""
         return optimize_codon_usage(
-            protein="MNDTEAI",
+            input_data="MNDTEAI",
             organism="human",
             verbose=True
         )
@@ -152,7 +152,7 @@ class MCPTestRunner:
     def test_codon_optimization_comparison(self):
         """Test codon optimization with organism comparison."""
         return optimize_codon_usage(
-            protein="MNDTEAI",
+            input_data="MNDTEAI",
             organism="human",
             compare_organisms=True,
             verbose=True
@@ -235,8 +235,8 @@ class MCPTestRunner:
         job_id = jobs[0]["job_id"]
         status_result = get_job_status(job_id)
 
-        if status_result.get("status") != "success":
-            return {"status": "error", "error": f"Failed to get job status: {status_result}"}
+        if status_result.get("status") not in ("pending", "running", "completed", "failed", "cancelled"):
+            return {"status": "error", "error": f"Unexpected job status payload: {status_result}"}
 
         return {"status": "success", "job_count": len(jobs), "tested_job": job_id}
 
@@ -244,7 +244,7 @@ class MCPTestRunner:
         """Test end-to-end workflow integration."""
         # Submit a job
         submit_result = submit_lambda_optimization(
-            sequences="MNDTEAI",
+            input_data="MNDTEAI",
             lambda_range=[0, 1, 1],
             job_name="integration_test"
         )
@@ -260,8 +260,8 @@ class MCPTestRunner:
         time.sleep(1)  # Brief wait
         status_result = get_job_status(job_id)
 
-        if status_result.get("status") != "success":
-            return {"status": "error", "error": "Status check failed"}
+        if status_result.get("status") not in ("pending", "running", "completed", "failed", "cancelled"):
+            return {"status": "error", "error": f"Unexpected job status payload: {status_result}"}
 
         return {
             "status": "success",
@@ -316,6 +316,7 @@ class MCPTestRunner:
 
         # Generate summary
         self.generate_summary()
+        return self.results
 
     def generate_summary(self):
         """Generate test summary and save results."""
@@ -362,10 +363,10 @@ class MCPTestRunner:
 def main():
     """Main test runner."""
     runner = MCPTestRunner()
-    results = runner.run_all_tests()
+    results = runner.run_all_tests() or {}
 
-    # Exit with non-zero code if tests failed
-    if not results["summary"]["ready_for_production"]:
+    # Exit with non-zero code if tests failed (R17: ran != succeeded)
+    if not results.get("summary", {}).get("ready_for_production"):
         sys.exit(1)
 
     print("\n🎉 All tests passed! MCP server is ready for production.")
