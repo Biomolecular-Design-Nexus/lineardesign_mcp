@@ -17,7 +17,13 @@ echo "Setting up LinearDesign MCP..."
 ./env/bin/pip install pytest
 
 echo "Setup complete for LinearDesign MCP!"
-echo "To activate: conda activate ./env"
+if [ -d ./env/conda-meta ]; then
+    echo "To activate: conda activate ./env"
+elif [ -f ./env/pyvenv.cfg ]; then
+    echo "To activate: source ./env/bin/activate"
+else
+    echo "To activate: activate ./env with your Python environment tool"
+fi
 echo
 echo "NOTE: this only prepares the Python environment. The upstream algorithm"
 echo "still needs:"
