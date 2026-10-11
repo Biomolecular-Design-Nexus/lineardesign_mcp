@@ -225,3 +225,23 @@ def test_load_job_results_discovers_script_artifacts(tmp_path):
     wait_for(manager, job_id2)
     artifacts2 = manager._load_job_results(job_id2, tmp_path / job_id2)
     assert any(Path(a).parent == out_dir for a in artifacts2), artifacts2
+
+
+def test_empty_string_args_are_not_forwarded(tmp_path):
+    """BUG-CO: an empty value was passed as `--flag ''`, which bypassed the
+    manager's default output dir -- the job then 'completed' with no artifact
+    and get_job_result failed."""
+    manager = JobManager(jobs_dir=tmp_path)
+    cmd = manager._build_command("scripts/batch_processing.py",
+                                 {"input": "x", "output_dir": "", "format": "  "},
+                                 tmp_path / "job")
+    assert "" not in cmd and "  " not in cmd, cmd
+    assert "--output-dir" in cmd and str(tmp_path / "job") in cmd
+
+
+def test_tool_with_empty_output_dir_still_yields_a_result(tmp_path):
+    from jobs.manager import job_manager  # noqa: PLC0415 - module singleton
+    submitted = job_manager.submit_job(
+        str(FIXTURES / "ok_job.py"), {"output_dir": ""}, "empty-out")
+    wait_for(job_manager, submitted["job_id"])
+    assert job_manager.get_job_result(submitted["job_id"])["status"] == "success"

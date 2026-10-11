@@ -220,9 +220,12 @@ class JobManager:
         # PATH for the MCP host, and would bypass the project environment.
         cmd = [sys.executable, script_path]
 
-        # Add script arguments
+        # Add script arguments. None and blank strings mean "not supplied":
+        # forwarding `--flag ''` would add an empty argument and bypass
+        # defaults such as the job output dir, leaving a "completed" job with
+        # no artifact (BUG-CO).
         for key, value in args.items():
-            if value is not None:
+            if value is not None and not (isinstance(value, str) and not value.strip()):
                 if key.startswith("_"):  # Skip internal parameters
                     continue
 
