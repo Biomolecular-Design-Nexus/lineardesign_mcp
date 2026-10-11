@@ -30,7 +30,7 @@ src/
 ### API Design Philosophy
 
 **Two-Tier API Structure:**
-1. **Synchronous API** - For fast operations completing in <30 seconds
+1. **Synchronous API** - For short sequences (runtime grows steeply with length; see `README.md` → "Sequence Length Limit")
 2. **Submit API** - For long-running tasks or batch processing >30 seconds
 
 **Job Management:**
@@ -57,7 +57,7 @@ src/
 4. Results available via get_job_result()
 ```
 
-## Sync Tools (Fast Operations < 30 seconds)
+## Sync Tools (Fast Operations — Short Sequences)
 
 | Tool | Description | Source Script | Est. Runtime | Max Input |
 |------|-------------|---------------|--------------|-----------|
@@ -576,7 +576,7 @@ timeout 10 mamba run -p ./env python src/server.py
 
 - [x] MCP server created at `src/server.py`
 - [x] Job manager implemented for async operations
-- [x] Sync tools created for fast operations (<30s)
+- [x] Sync tools created for short sequences
 - [x] Submit tools created for long-running operations (>30s)
 - [x] Job management tools working (status, result, log, cancel, list)
 - [x] Error handling returns structured responses
@@ -593,7 +593,7 @@ timeout 10 mamba run -p ./env python src/server.py
 - **Utilities**: 3 tools
 
 **Performance Characteristics**:
-- **Fast operations**: <30 seconds, immediate results
+- **Fast operations**: short sequences; ~0.06s at 7 aa, ~25s at 238 aa, ~68s at 300 aa
 - **Background jobs**: >30 seconds, job tracking
 - **Scalable**: Handles single sequences to large datasets
 - **Robust**: Comprehensive error handling and logging

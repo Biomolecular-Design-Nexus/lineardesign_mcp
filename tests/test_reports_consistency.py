@@ -70,3 +70,10 @@ def test_every_tracked_report_is_marked_historical():
         if "historical snapshot" not in path.read_text():
             missing.append(str(path.relative_to(ROOT)))
     assert not missing, f"unmarked reports: {missing}"
+
+
+def test_api_doc_has_no_blanket_under_30s_claim():
+    """BUG-AZ: a 300 aa sequence takes ~68 s, so "<30 s" must be qualified."""
+    text = API_DOC.read_text()
+    assert "<30s" not in text and "< 30 seconds" not in text and "<30 seconds" not in text
+    assert "Sequence Length Limit" in text or "length" in text.lower()
