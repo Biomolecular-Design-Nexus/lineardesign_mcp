@@ -78,5 +78,7 @@ def test_scripts_readme_kwargs_lists_cover_what_the_scripts_read():
         block = block.split("```", 2)[1]
         src = (ROOT / "scripts" / f"{script}.py").read_text()
         read_keys = set(re.findall(r"kwargs(?:\.get\(|\[)['\"]([a-z_]+)['\"]", src))
-        missing = [k for k in read_keys if k not in block]
+        # word-boundary match: a bare substring test would accept "organisms"
+        # because it appears inside "compare_organisms".
+        missing = [k for k in read_keys if not re.search(rf"\b{re.escape(k)}\b", block)]
         assert not missing, f"{script}: kwargs docs omit {missing}"
