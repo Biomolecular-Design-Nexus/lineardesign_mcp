@@ -58,9 +58,10 @@ python scripts/batch_processing.py --input examples/data/test_sequences.fasta --
 python scripts/single_optimization.py --input FILE --output FILE --config configs/single_optimization_config.json
 ```
 
-`--output` and `--output-dir` are mutually exclusive. With `--output`, a path carrying an extension (`results.csv`) is written as a file; a path without one (`results`) is treated as a directory. `--output-dir DIR` writes
-the script's standard filename into DIR (this is what the MCP `submit_*` tools
-use):
+`--output` and `--output-dir` are mutually exclusive in all four scripts.
+
+`--output-dir DIR` writes the script's standard filename into DIR (this is what
+the MCP `submit_*` tools use):
 
 | Script | File written into `--output-dir` |
 |---|---|
@@ -68,6 +69,12 @@ use):
 | `lambda_optimization.py` | `lambda_optimization_results.csv` |
 | `codon_usage_optimization.py` | `codon_usage_optimization_results.txt` |
 | `batch_processing.py` | `batch_results.<ext>` for the chosen `--format` (csv/json/text, or all three with `all`) |
+
+`--output` is always a file path for `single_optimization.py`,
+`lambda_optimization.py` and `codon_usage_optimization.py`. Only
+`batch_processing.py` also accepts a directory through `--output`: a path with
+an extension (`results.csv`) is a file, a path without one (`results`) is a
+directory (which is why `--output-dir` is preferable for batch jobs).
 
 ## Shared Library
 

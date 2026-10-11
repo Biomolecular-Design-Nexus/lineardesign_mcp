@@ -5,6 +5,7 @@ now carries is verified here by running each script for real.
 """
 import re
 import subprocess
+import tempfile
 import sys
 from pathlib import Path
 
@@ -36,10 +37,29 @@ def test_documented_output_dir_filenames_match_reality(tmp_path):
 
 
 def test_output_flag_rule_is_documented():
-    """BUG-CJ: a suffix-less --output is a directory; the docs must say so."""
+    """BUG-CJ/CL: the "no extension -> directory" rule is batch-only and must
+    be documented both in batch's --help and (scoped) in the README."""
     readme = README.read_text()
-    assert "without one" in readme and "treated as a directory" in readme
+    assert "`batch_processing.py` also accepts a directory" in readme
     help_text = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "batch_processing.py"), "--help"],
         cwd=str(ROOT), capture_output=True, text=True, timeout=60).stdout
     assert "is a directory" in help_text
+
+
+def test_output_directory_rule_is_scoped_to_batch():
+    """BUG-CL: the "no extension -> directory" rule applies to batch only; the
+    other three scripts always write the --output path as a file."""
+    readme = README.read_text()
+    assert "Only\n`batch_processing.py` also accepts a directory" in readme or \
+        "Only\n`batch_processing.py`" in readme, readme[:0]
+    idx = readme.index("`batch_processing.py` also accepts a directory")
+    tail = readme[idx:idx + 400]
+    assert "a path without one (`results`) is a" in tail
+
+    # and the claim holds in practice for a suffix-less --output
+    out = Path(tempfile.mkdtemp()) / "b"
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "single_optimization.py"),
+                    "--protein", "MNDTEAI", "--output", str(out)],
+                   cwd=str(ROOT), capture_output=True, timeout=120)
+    assert out.is_file()
