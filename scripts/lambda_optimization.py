@@ -434,6 +434,11 @@ def main():
     else:
         input_data = args.input
 
+    if not input_data and not kwargs.get('protein') and not kwargs.get('sequences'):
+        print("Error: No input sequence or file provided (the value was empty)",
+              file=sys.stderr)
+        return 1
+
     if args.lambda_value is not None:
         kwargs['lambda_value'] = args.lambda_value
     elif args.lambda_range:

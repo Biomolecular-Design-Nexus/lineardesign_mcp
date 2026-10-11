@@ -461,6 +461,11 @@ def main():
     else:
         input_data = args.input
 
+    if not input_data and not kwargs.get('protein') and not kwargs.get('sequences'):
+        print("Error: No input sequence or file provided (the value was empty)",
+              file=sys.stderr)
+        return 1
+
     if args.organism:
         kwargs['organism'] = args.organism
     elif args.codon_table:

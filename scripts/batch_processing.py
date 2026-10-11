@@ -101,6 +101,8 @@ def run_batch_processing(
 
     # Parse input sequences
     sequences = _parse_batch_input(input_data, config)
+    if not sequences:
+        raise ValueError("No sequences found in the input")
 
     print(f"Processing {len(sequences)} sequences...")
     start_time = time.time()
