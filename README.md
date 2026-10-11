@@ -421,6 +421,13 @@ configs/                   # Configuration files
 └── batch_processing_config.json
 
 examples/data/             # Example datasets
+
+tests/                     # pytest suite + MCP handshake / runner scripts
+reports/                   # step6 API documentation + historical snapshots
+
+quick_setup.sh             # Environment bootstrap (see Quick Setup)
+requirements.txt           # Runtime dependency manifest (fastmcp)
+LICENSE                    # Licence notice (upstream LinearDesign terms)
 ```
 
 ### Testing
