@@ -11,11 +11,15 @@ Provides both synchronous (fast) and asynchronous (background) APIs for protein-
 - [Available Tools](#available-tools)
 - [Workflow Examples](#workflow-examples)
 - [Supported Organisms](#supported-organisms)
+- [Demo Data](#demo-data)
 - [Performance Guidelines](#performance-guidelines)
 - [Error Handling](#error-handling)
 - [Development](#development)
 - [Troubleshooting](#troubleshooting)
 - [Algorithm Details](#algorithm-details)
+- [Citation](#citation)
+- [License](#license)
+- [Support](#support)
 
 ## Features
 
