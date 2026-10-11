@@ -311,7 +311,7 @@ The `examples/data/` directory contains sample datasets for testing:
 | `multiple_proteins.fasta` | Proteins incl. a full-length SARS-CoV-2 spike fragment | 3 sequences | Parsing/format checks — the 1273 aa spike exceeds the limit below |
 | `codon_usage_freq_table_human.csv` | Human codon usage frequencies | - | Codon optimization |
 | `codon_usage_freq_table_yeast.csv` | Yeast codon usage frequencies | - | Codon optimization |
-| `coding_wheel.txt` | Genetic code mapping | - | Internal use |
+| `coding_wheel.txt` | Genetic code mapping (copy of the file the binary loads) | - | Reference only — the binary reads `repo/LinearDesign/coding_wheel.txt` |
 
 ### Example Usage
 ```bash
