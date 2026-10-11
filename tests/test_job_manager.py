@@ -178,3 +178,29 @@ def test_max_concurrent_jobs_is_enforced(tmp_path):
     finally:
         for job_id in ids:
             manager.cancel_job(job_id)
+
+
+def test_cleanup_old_jobs_is_dry_run_by_default(tmp_path):
+    """R13/BUG-CD: destructive cleanup must be opt-in, not the default."""
+    from datetime import datetime, timedelta
+
+    manager = JobManager(jobs_dir=tmp_path)
+    old_id, fresh_id = "oldjob", "freshjob"
+    old_time = (datetime.now() - timedelta(days=90)).isoformat()
+    for job_id, completed in ((old_id, old_time), (fresh_id, datetime.now().isoformat())):
+        (tmp_path / job_id).mkdir()
+        manager._save_metadata(job_id, JobMetadata(
+            job_id=job_id, job_name=job_id, script_path="x.py", args={},
+            status=JobStatus.COMPLETED, submitted_at=old_time, completed_at=completed))
+
+    dry = manager.cleanup_old_jobs(days=30)
+    assert dry["status"] == "success"
+    assert old_id in dry["candidates"]
+    assert fresh_id not in dry["candidates"]
+    assert (tmp_path / old_id).exists(), "dry run must not delete anything"
+
+    applied = manager.cleanup_old_jobs(days=30, delete=True)
+    assert applied["status"] == "success"
+    assert applied["deleted_jobs"] == [old_id]
+    assert not (tmp_path / old_id).exists()
+    assert (tmp_path / fresh_id).exists()

@@ -486,34 +486,43 @@ class JobManager:
                 "error": f"Failed to list jobs: {e}"
             }
 
-    def cleanup_old_jobs(self, days: int = 30) -> Dict[str, Any]:
-        """Clean up old job data."""
-        cutoff_date = datetime.now().timestamp() - (days * 24 * 60 * 60)
-        cleaned_count = 0
+    def cleanup_old_jobs(self, days: int = 30, delete: bool = False) -> Dict[str, Any]:
+        """List job directories older than ``days`` (and delete them on request).
+
+        Dry-run by default (R13): nothing is removed unless ``delete=True`` is
+        passed explicitly. Only jobs with a ``completed_at`` older than the
+        cutoff are candidates, so pending/running jobs are never touched.
+        """
+        cutoff = datetime.now().timestamp() - (days * 24 * 60 * 60)
+        candidates, deleted = [], []
 
         try:
-            for job_dir in self.jobs_dir.iterdir():
-                if job_dir.is_dir():
-                    metadata = self._load_metadata(job_dir.name)
-                    if metadata and metadata.completed_at:
-                        completed_time = datetime.fromisoformat(metadata.completed_at).timestamp()
-                        if completed_time < cutoff_date:
-                            # Remove job directory
-                            import shutil
-                            shutil.rmtree(job_dir)
-                            cleaned_count += 1
+            for job_dir in sorted(self.jobs_dir.iterdir()):
+                if not job_dir.is_dir():
+                    continue
+                metadata = self._load_metadata(job_dir.name)
+                if not metadata or not metadata.completed_at:
+                    continue
+                if datetime.fromisoformat(metadata.completed_at).timestamp() < cutoff:
+                    candidates.append(job_dir.name)
+
+            if delete:
+                import shutil
+                for job_id in candidates:
+                    shutil.rmtree(self.jobs_dir / job_id)
+                    deleted.append(job_id)
 
             return {
                 "status": "success",
-                "cleaned_jobs": cleaned_count,
-                "message": f"Cleaned {cleaned_count} jobs older than {days} days"
+                "dry_run": not delete,
+                "candidates": candidates,
+                "deleted_jobs": deleted,
+                "message": (f"{len(candidates)} job(s) older than {days} days"
+                            + (" deleted" if delete else " (dry run)")),
             }
 
         except Exception as e:
-            return {
-                "status": "error",
-                "error": f"Failed to cleanup jobs: {e}"
-            }
+            return {"status": "error", "error": f"Failed to cleanup jobs: {e}"}
 
     def _save_metadata(self, job_id: str, metadata: JobMetadata):
         """Save job metadata to disk."""
