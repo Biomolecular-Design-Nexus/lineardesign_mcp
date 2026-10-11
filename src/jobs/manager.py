@@ -343,14 +343,13 @@ class JobManager:
         # rather than hard-coding one output.json.
         results = {}
         for path in self._artifact_files(job_id):
-            if True:
-                try:
-                    if path.suffix == ".json":
-                        results[path.name] = json.loads(path.read_text())
-                    else:
-                        results[path.name] = path.read_text()
-                except Exception as e:
-                    results[f"{path.name}_error"] = f"Failed to read {path}: {e}"
+            try:
+                if path.suffix == ".json":
+                    results[path.name] = json.loads(path.read_text())
+                else:
+                    results[path.name] = path.read_text()
+            except Exception as e:
+                results[f"{path.name}_error"] = f"Failed to read {path}: {e}"
 
         if results:
             return {
