@@ -40,3 +40,22 @@ def test_the_length_limit_is_documented():
     readme = (ROOT / "README.md").read_text()
     assert "Sequence Length Limit" in readme
     assert "1273" in readme and "no mrna" in readme.lower()
+
+
+def test_features_sync_claim_is_length_qualified():
+    """300 aa takes ~68 s end-to-end, so a blanket "<30s" claim is wrong."""
+    readme = (ROOT / "README.md").read_text()
+    features = readme.split("## Features", 1)[1].split("## Quick Start", 1)[0]
+    sync_lines = [ln for ln in features.splitlines() if "Sync Tools" in ln]
+    assert sync_lines, "no Sync Tools bullet in Features"
+    bullet = sync_lines[0].lower()
+    assert "aa" in bullet or "length" in bullet or "short" in bullet, (
+        f"Sync Tools claim is not length-qualified: {sync_lines[0]}"
+    )
+
+
+def test_length_limit_section_gives_the_300aa_cost():
+    section = (ROOT / "README.md").read_text().split("### Sequence Length Limit", 1)[1]
+    head = section.split("###", 1)[0]
+    assert "300 aa" in head and "s" in head
+    assert ("67" in head) or ("68" in head) or ("minute" in head.lower())

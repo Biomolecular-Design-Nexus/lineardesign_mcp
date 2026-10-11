@@ -20,7 +20,7 @@ Provides both synchronous (fast) and asynchronous (background) APIs for protein-
 ## Features
 
 ✨ **Dual API Design**
-- **Sync Tools**: Fast operations (<30s) with immediate results
+- **Sync Tools**: Fast operations for short sequences (<~240 aa); runtime grows steeply with length (a 300 aa input takes ~68s)
 - **Submit Tools**: Background jobs for large datasets (poll get_job_status; `progress` is 0.0 while running, 100.0 when done)
 
 🔬 **Optimization Capabilities**
@@ -329,9 +329,10 @@ ls -la @examples/data/
 ### Sequence Length Limit
 
 The bundled LinearDesign binary has a practical length limit. Measured on this
-checkout: a **300 aa** sequence completes, a **~600 aa** input had not returned
-after 200 s, and the **1273 aa** SARS-CoV-2 spike in `multiple_proteins.fasta`
-prints only its `Input protein` line and emits no mRNA. When no mRNA comes
+checkout: a **238 aa** sequence takes ~25 s, a **300 aa** sequence takes ~68 s,
+a **~600 aa** input had not returned after 200 s, and the **1273 aa**
+SARS-CoV-2 spike in `multiple_proteins.fasta` prints only its `Input protein`
+line and emits no mRNA. When no mRNA comes
 back, the scripts now fail with an explicit "produced no mRNA sequence" error
 and a non-zero exit code rather than a `KeyError`. Split long proteins into
 domains and keep batch inputs within a few hundred residues.
