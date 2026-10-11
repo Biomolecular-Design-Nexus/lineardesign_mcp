@@ -84,3 +84,12 @@ def test_integration_runner_exits_zero_when_all_tests_pass():
     )
     assert proc.returncode == 0, proc.stdout[-2000:]
     assert "Ready for Production: ✅ Yes" in proc.stdout
+
+
+def test_aux_test_script_runs_clean():
+    """BUG-AN: tests/test_mcp.py pointed sys.path at tests/src, not src/."""
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "tests" / "test_mcp.py")],
+        cwd=str(ROOT), capture_output=True, text=True, timeout=600,
+    )
+    assert proc.returncode == 0, proc.stdout[-2000:]
