@@ -22,3 +22,12 @@ def test_dev_reports_use_portable_paths():
         if "/home/xux" in path.read_text():
             leaked.append(str(path.relative_to(ROOT)))
     assert not leaked, f"machine-specific home paths in: {leaked}"
+
+
+def test_placeholder_paths_keep_the_documented_layout():
+    """BUG-CK: a normalised placeholder must still point at the real layout."""
+    leaked = []
+    for path in (ROOT / "reports").rglob("*.md"):
+        if "/path/to/server.py" in path.read_text():
+            leaked.append(str(path.relative_to(ROOT)))
+    assert not leaked, f"placeholder collapsed the project layout in: {leaked}"

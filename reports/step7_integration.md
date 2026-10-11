@@ -237,7 +237,7 @@ and analyze with lambda tuning to find the best MFE vs CAI trade-off.
 
 ```bash
 # Register MCP server with Claude Code
-claude mcp add LinearDesign -- /path/to/env/bin/python /path/to/server.py
+claude mcp add LinearDesign -- /path/to/env/bin/python /path/to/lineardesign_mcp/src/server.py
 
 # Verify installation
 claude mcp list
