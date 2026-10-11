@@ -542,9 +542,16 @@ mkdir -p jobs && chmod 755 jobs
 
 ## Citation
 
-If you use LinearDesign MCP in your research, please cite:
-- **LinearDesign Algorithm**: [Original LinearDesign paper]
-- **MCP Implementation**: This tool and repository
+If you use LinearDesign MCP in your research, please cite the LinearDesign
+algorithm (reference recorded in the upstream repository):
+
+> Zhang H., Zhang L., Lin A., Xu C., Li Z., Liu K., Liu B., Ma X., Zhao F.,
+> Jiang H., Chen C., Shen H., Li H., Mathews D. H., Zhang Y., Huang L.
+> *Algorithm for Optimized mRNA Design Improves Stability and Immunogenicity.*
+> **Nature** 621, 396-403 (2023).
+> [10.1038/s41586-023-06127-z](https://doi.org/10.1038/s41586-023-06127-z)
+
+Please also credit this MCP wrapper and its repository when you use it.
 
 ## License
 
