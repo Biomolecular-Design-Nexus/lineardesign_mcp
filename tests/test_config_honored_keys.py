@@ -67,3 +67,16 @@ def test_scripts_readme_lists_the_honored_keys():
         assert row, f"no Configuration row for {script}"
         for key in honored:
             assert f"`{key}`" in row[0], f"{script} row omits {key}"
+
+
+def test_scripts_readme_kwargs_lists_cover_what_the_scripts_read():
+    """BUG-BI: the documented **kwargs lists omitted keys the scripts read."""
+    readme = (ROOT / "scripts" / "README.md").read_text()
+    section = readme.split("## Function Signatures", 1)[1].split("## Return Format", 1)[0]
+    for script in SCRIPTS:
+        block = section.split(f"### run_{script}()", 1)[1]
+        block = block.split("```", 2)[1]
+        src = (ROOT / "scripts" / f"{script}.py").read_text()
+        read_keys = set(re.findall(r"kwargs(?:\.get\(|\[)['\"]([a-z_]+)['\"]", src))
+        missing = [k for k in read_keys if k not in block]
+        assert not missing, f"{script}: kwargs docs omit {missing}"

@@ -110,7 +110,7 @@ def run_lambda_optimization(
     input_data: Union[str, Path, List[str]],
     output_file: Optional[Union[str, Path]] = None,
     config: Optional[Dict[str, Any]] = None,
-    **kwargs  # sequences, lambda_value, lambda_range, repo_path
+    **kwargs  # sequences, lambda_value, lambda_range, repo_path, verbose
 ) -> Dict[str, Any]
 ```
 
@@ -120,7 +120,8 @@ def run_codon_usage_optimization(
     input_data: Union[str, Path, List[str]],
     output_file: Optional[Union[str, Path]] = None,
     config: Optional[Dict[str, Any]] = None,
-    **kwargs  # protein, organism, codon_table, compare_organisms
+    **kwargs  # protein, organism, organisms, codon_table, compare_organisms,
+              # lambda_value, repo_path, verbose
 ) -> Dict[str, Any]
 ```
 
@@ -130,7 +131,8 @@ def run_batch_processing(
     input_data: Union[str, Path, List[str]],
     output_file: Optional[Union[str, Path]] = None,
     config: Optional[Dict[str, Any]] = None,
-    **kwargs  # lambda_value, format, batch_size, verbose
+    **kwargs  # lambda_value, lambda_range, format, batch_size, comprehensive,
+              # verbose
 ) -> Dict[str, Any]
 ```
 
