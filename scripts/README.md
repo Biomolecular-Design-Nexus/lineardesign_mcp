@@ -6,7 +6,8 @@ Clean, self-contained scripts extracted from use cases for MCP tool wrapping.
 
 1. **Minimal Dependencies**: Only essential packages imported (standard library only)
 2. **Self-Contained**: Functions inlined where possible, shared utilities in `lib/`
-3. **Configurable**: Parameters in config files, not hardcoded
+3. **Configurable**: a documented subset of parameters comes from config
+   files (see [Configuration](#configuration)); the rest are CLI defaults
 4. **MCP-Ready**: Each script has a main function ready for MCP wrapping
 
 ## Scripts
@@ -17,6 +18,23 @@ Clean, self-contained scripts extracted from use cases for MCP tool wrapping.
 | `lambda_optimization.py` | Multi-sequence lambda parameter tuning | Yes (binary) | `configs/lambda_optimization_config.json` |
 | `codon_usage_optimization.py` | Organism-specific codon optimization | Yes (binary + tables) | `configs/codon_usage_optimization_config.json` |
 | `batch_processing.py` | High-throughput batch processing | Yes (binary) | `configs/batch_processing_config.json` |
+
+## Configuration
+
+`configs/*.json` are accepted via `--config`, but each file only **honours**
+the keys listed in its own `_honored_keys`; keys in `_ignored_keys` are
+accepted and silently have no effect. Precedence is
+`default < config file < explicit CLI flag`.
+
+| Script | Honoured config keys |
+|---|---|
+| `single_optimization.py` | `binary_command`, `repo_path`, `script_name`, `valid_amino_acids`, `validate_sequences`, `verbose` |
+| `lambda_optimization.py` | `binary_command`, `repo_path`, `script_name`, `start`, `step`, `stop`, `valid_amino_acids`, `validate_sequences` |
+| `codon_usage_optimization.py` | `binary_command`, `human`, `lambda_value`, `repo_path`, `script_name`, `valid_amino_acids`, `validate_sequences`, `yeast` |
+| `batch_processing.py` | `batch_size`, `binary_command`, `calculate_statistics`, `lambda_value`, `repo_path`, `script_name`, `supported_formats`, `valid_amino_acids`, `validate_sequences`, `verbose` |
+
+`configs/default_config.json` is a reference bundle: only the keys that also
+appear in a script's own defaults take effect there.
 
 ## Usage
 

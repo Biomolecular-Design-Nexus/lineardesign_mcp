@@ -1,0 +1,69 @@
+"""configs/*.json must say which keys the scripts actually read (BUG-BH).
+
+The files advertised many settings (format_results, max_sequences,
+parallel_processing, timeout_seconds, ...) that the scripts never consume, so
+"Parameters in config files, not hardcoded" was only true for a subset.
+"""
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPTS = ["single_optimization", "lambda_optimization",
+           "codon_usage_optimization", "batch_processing"]
+PAIRS = {
+    "configs/single_optimization_config.json": ["single_optimization"],
+    "configs/lambda_optimization_config.json": ["lambda_optimization"],
+    "configs/codon_usage_optimization_config.json": ["codon_usage_optimization"],
+    "configs/batch_processing_config.json": ["batch_processing"],
+    "configs/default_config.json": SCRIPTS,
+}
+
+
+def _flatten(d, out=None):
+    out = {} if out is None else out
+    for k, v in d.items():
+        if k.startswith("_"):
+            continue
+        if isinstance(v, dict):
+            _flatten(v, out)
+        else:
+            out[k] = v
+    return out
+
+
+def _referenced_keys(script):
+    src = (ROOT / "scripts" / f"{script}.py").read_text()
+    return (set(re.findall(r"config(?:\.get\(|\[)['\"]([a-z_]+)['\"]", src))
+            | set(re.findall(r"['\"]([a-z_]+)['\"]:\s", src)))
+
+
+def _expected(cfg):
+    keys = set(_flatten(json.loads((ROOT / cfg).read_text())))
+    ref = set()
+    for script in PAIRS[cfg]:
+        ref |= _referenced_keys(script)
+    return sorted(keys & ref), sorted(keys - ref)
+
+
+def test_config_metadata_matches_reality():
+    for cfg in PAIRS:
+        data = json.loads((ROOT / cfg).read_text())
+        honored, ignored = _expected(cfg)
+        assert data.get("_honored_keys") == honored, f"{cfg}: honored list drifted"
+        assert data.get("_ignored_keys") == ignored, f"{cfg}: ignored list drifted"
+        assert set(honored) | set(ignored) == set(honored) | set(ignored)
+
+
+def test_scripts_readme_lists_the_honored_keys():
+    readme = (ROOT / "scripts" / "README.md").read_text()
+    section = readme.split("## Configuration", 1)[1].split("\n## ", 1)[0]
+    for cfg in PAIRS:
+        if cfg.endswith("default_config.json"):
+            continue
+        honored, _ignored = _expected(cfg)
+        script = f"{PAIRS[cfg][0]}.py"
+        row = [ln for ln in section.splitlines() if ln.startswith(f"| `{script}` |")]
+        assert row, f"no Configuration row for {script}"
+        for key in honored:
+            assert f"`{key}`" in row[0], f"{script} row omits {key}"

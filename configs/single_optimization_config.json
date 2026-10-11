@@ -1,19 +1,32 @@
 {
   "_description": "Configuration for single protein sequence mRNA optimization",
+  "_honored_keys": [
+    "binary_command",
+    "repo_path",
+    "script_name",
+    "valid_amino_acids",
+    "validate_sequences",
+    "verbose"
+  ],
+  "_ignored_keys": [
+    "format_results",
+    "include_runtime",
+    "max_length",
+    "min_length",
+    "save_intermediate"
+  ],
+  "_config_note": "Only _honored_keys are read by the script; _ignored_keys are accepted but have no effect.",
   "_source": "Extracted from examples/use_case_1_single_optimization.py",
-
   "repo_path": "repo/LinearDesign",
   "binary_command": "python2",
   "script_name": "lineardesign",
   "verbose": false,
   "validate_sequences": true,
-
   "sequence_validation": {
     "valid_amino_acids": "ACDEFGHIKLMNPQRSTVWY*",
     "max_length": 10000,
     "min_length": 1
   },
-
   "output": {
     "include_runtime": true,
     "format_results": true,

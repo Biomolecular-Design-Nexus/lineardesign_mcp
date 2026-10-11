@@ -1,14 +1,41 @@
 {
   "_description": "Default configuration for all LinearDesign MCP scripts",
+  "_honored_keys": [
+    "batch_size",
+    "binary_command",
+    "repo_path",
+    "script_name",
+    "valid_amino_acids"
+  ],
+  "_ignored_keys": [
+    "continue_on_error",
+    "default_format",
+    "default_lambda",
+    "enable_progress_reporting",
+    "enable_timing",
+    "enabled",
+    "include_metadata",
+    "log_errors",
+    "max",
+    "max_retries",
+    "max_sequence_length",
+    "max_sequences_per_batch",
+    "memory_limit_mb",
+    "min",
+    "min_sequence_length",
+    "precision_decimals",
+    "recommended_step",
+    "timeout_seconds",
+    "timestamp_format"
+  ],
+  "_config_note": "Only _honored_keys are read by the script; _ignored_keys are accepted but have no effect.",
   "_source": "Common defaults extracted from all use cases",
-
   "lineardesign": {
     "repo_path": "repo/LinearDesign",
     "binary_command": "python2",
     "script_name": "lineardesign",
     "timeout_seconds": 300
   },
-
   "parameters": {
     "default_lambda": 0.0,
     "lambda_range": {
@@ -17,7 +44,6 @@
       "recommended_step": 1.0
     }
   },
-
   "sequence_validation": {
     "enabled": true,
     "valid_amino_acids": "ACDEFGHIKLMNPQRSTVWY*",
@@ -25,21 +51,18 @@
     "min_sequence_length": 1,
     "max_sequences_per_batch": 1000
   },
-
   "performance": {
     "batch_size": 100,
     "enable_progress_reporting": true,
     "enable_timing": true,
     "memory_limit_mb": 2048
   },
-
   "output": {
     "default_format": "text",
     "include_metadata": true,
     "precision_decimals": 3,
     "timestamp_format": "ISO"
   },
-
   "error_handling": {
     "continue_on_error": true,
     "log_errors": true,

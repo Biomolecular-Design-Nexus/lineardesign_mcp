@@ -1,34 +1,62 @@
 {
   "_description": "Configuration for organism-specific codon usage optimization",
+  "_honored_keys": [
+    "binary_command",
+    "human",
+    "lambda_value",
+    "repo_path",
+    "script_name",
+    "valid_amino_acids",
+    "validate_sequences",
+    "yeast"
+  ],
+  "_ignored_keys": [
+    "default",
+    "default_organisms",
+    "format_detailed_results",
+    "include_codon_table_info",
+    "max_length_per_sequence",
+    "max_sequences",
+    "metrics",
+    "show_best_organism",
+    "show_organism_comparison",
+    "supported"
+  ],
+  "_config_note": "Only _honored_keys are read by the script; _ignored_keys are accepted but have no effect.",
   "_source": "Extracted from examples/use_case_3_codon_usage_optimization.py",
-
   "repo_path": "repo/LinearDesign",
   "binary_command": "python2",
   "script_name": "lineardesign",
   "lambda_value": 0.0,
   "validate_sequences": true,
-
   "organisms": {
-    "supported": ["human", "yeast", "ecoli"],
+    "supported": [
+      "human",
+      "yeast",
+      "ecoli"
+    ],
     "default": "human",
     "codon_table_map": {
       "human": "examples/data/codon_usage_freq_table_human.csv",
       "yeast": "examples/data/codon_usage_freq_table_yeast.csv"
     }
   },
-
   "sequence_validation": {
     "valid_amino_acids": "ACDEFGHIKLMNPQRSTVWY*",
     "max_sequences": 1000,
     "max_length_per_sequence": 5000
   },
-
   "comparison": {
-    "default_organisms": ["human", "yeast"],
+    "default_organisms": [
+      "human",
+      "yeast"
+    ],
     "show_best_organism": true,
-    "metrics": ["cai", "mfe"]
+    "metrics": [
+      "cai",
+      "mfe"
+    ]
   },
-
   "output": {
     "show_organism_comparison": true,
     "include_codon_table_info": false,

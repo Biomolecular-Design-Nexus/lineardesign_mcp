@@ -1,12 +1,31 @@
 {
   "_description": "Configuration for lambda optimization of multiple sequences",
+  "_honored_keys": [
+    "binary_command",
+    "repo_path",
+    "script_name",
+    "start",
+    "step",
+    "stop",
+    "valid_amino_acids",
+    "validate_sequences"
+  ],
+  "_ignored_keys": [
+    "csv_export",
+    "csv_fields",
+    "default_lambda",
+    "include_best_parameters",
+    "max_length_per_sequence",
+    "max_sequences",
+    "recommended_values",
+    "show_comparative_analysis"
+  ],
+  "_config_note": "Only _honored_keys are read by the script; _ignored_keys are accepted but have no effect.",
   "_source": "Extracted from examples/use_case_2_lambda_optimization.py",
-
   "repo_path": "repo/LinearDesign",
   "binary_command": "python2",
   "script_name": "lineardesign",
   "validate_sequences": true,
-
   "lambda_optimization": {
     "default_lambda": 0.0,
     "default_range": {
@@ -14,22 +33,31 @@
       "stop": 5.0,
       "step": 1.0
     },
-    "recommended_values": [0.0, 1.0, 2.0, 3.0, 5.0]
+    "recommended_values": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      5.0
+    ]
   },
-
   "sequence_validation": {
     "valid_amino_acids": "ACDEFGHIKLMNPQRSTVWY*",
     "max_sequences": 1000,
     "max_length_per_sequence": 10000
   },
-
   "output": {
     "csv_export": true,
     "show_comparative_analysis": true,
     "include_best_parameters": true,
     "csv_fields": [
-      "sequence_id", "input_protein", "lambda", "mrna_sequence",
-      "mrna_structure", "folding_free_energy", "cai"
+      "sequence_id",
+      "input_protein",
+      "lambda",
+      "mrna_sequence",
+      "mrna_structure",
+      "folding_free_energy",
+      "cai"
     ]
   }
 }
