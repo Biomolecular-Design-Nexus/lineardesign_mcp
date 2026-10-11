@@ -548,7 +548,18 @@ If you use LinearDesign MCP in your research, please cite:
 
 ## License
 
-This project follows the same license as the original LinearDesign tool. Please refer to the repository license for details.
+This repository provides the MCP wrapper; the LinearDesign algorithm and its
+C++/Python sources are **not** redistributed here. Their upstream licence
+governs use of the algorithm:
+
+- free for academic, non-profit and research use;
+- commercial use requires contacting the lead corresponding author;
+- redistribution of the code, with or without modification, requires
+  explicit written permission from the lead corresponding author.
+
+The upstream licence text ships with the LinearDesign source
+(`repo/LinearDesign/license.txt` in a full checkout). No separate licence file
+is provided for this wrapper.
 
 ## Support
 
