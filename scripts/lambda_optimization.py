@@ -138,16 +138,20 @@ def _parse_input_sequences(input_data: Union[str, Path, List[str]], kwargs: Dict
 
 def _parse_lambda_values(kwargs: Dict[str, Any], config: Dict[str, Any]) -> List[float]:
     """Parse lambda values from arguments."""
-    if kwargs.get('lambda_value') is not None:
-        return [kwargs['lambda_value']]
-    elif kwargs.get('lambda_range'):
+    # An explicit range wins over the (always-present) single-value default:
+    # the MCP tool passes lambda_value=0.0 even when only lambda_range is set.
+    if kwargs.get('lambda_range'):
         start, stop, step = kwargs['lambda_range']
+        if step <= 0:
+            raise ValueError("lambda_range step must be positive")
         lambda_values = []
         current = start
-        while current <= stop:
-            lambda_values.append(current)
+        while current <= stop + 1e-9:
+            lambda_values.append(round(current, 10))
             current += step
-        return lambda_values
+        return lambda_values or [float(kwargs.get('lambda_value') or 0.0)]
+    elif kwargs.get('lambda_value') is not None:
+        return [kwargs['lambda_value']]
     else:
         # Default single lambda
         return [0.0]
