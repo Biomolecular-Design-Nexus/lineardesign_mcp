@@ -482,6 +482,11 @@ ls -la jobs/
 mkdir -p jobs && chmod 755 jobs
 ```
 
+`src/server.py` uses a `#!/usr/bin/env python3` shebang, so running it directly
+(`./src/server.py`) requires `python3` on `PATH` to be the one from `./env`
+(activate the environment first). `python src/server.py` with the environment's
+interpreter works regardless.
+
 ### Performance Issues
 
 #### Jobs Taking Too Long
