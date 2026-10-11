@@ -66,7 +66,7 @@ python examples/use_case_4_batch_processing.py --input examples/data/test_sequen
 |----------|-----------|-----------|---------------|--------------|------------------|----------------|
 | UC-001   | ✅         | ❌         | ❌             | ❌            | ❌                | Text           |
 | UC-002   | ✅         | ✅         | ✅             | ❌            | ✅                | Text, CSV      |
-| UC-003   | ✅         | ✅         | ✅             | ✅            | ✅                | Text, CSV      |
+| UC-003   | ✅         | ✅         | ✅             | ✅            | ✅                | Text           |
 | UC-004   | ❌         | ✅         | ✅             | ❌            | ✅                | CSV, JSON, FASTA |
 
 ## Parameters Explained
