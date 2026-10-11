@@ -1,5 +1,10 @@
 """Shared I/O functions for MCP scripts.
 
+NOTE: `read_fasta_with_ids` and `ensure_output_dir` have no callers
+anywhere in this repository (checked with `git grep -n <name> -- src scripts
+examples tests`); the scripts use the other helpers here and create output
+directories inline. Kept rather than deleted, per the LD-007 precedent.
+
 These are extracted and simplified from repo code to minimize dependencies.
 """
 from pathlib import Path

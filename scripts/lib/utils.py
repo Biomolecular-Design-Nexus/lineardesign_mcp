@@ -1,5 +1,10 @@
 """General utilities for MCP scripts.
 
+NOTE: `merge_configs`, `safe_float` and `safe_int` have no callers anywhere
+in this repository; the scripts merge configs inline
+(`{**DEFAULT_CONFIG, **(config or {}), **kwargs}`). Kept rather than
+deleted, per the LD-007 precedent.
+
 These are extracted and simplified from repo code to minimize dependencies.
 """
 from typing import Dict, Any, Set
