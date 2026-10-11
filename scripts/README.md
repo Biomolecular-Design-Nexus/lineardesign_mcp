@@ -58,7 +58,7 @@ python scripts/batch_processing.py --input examples/data/test_sequences.fasta --
 python scripts/single_optimization.py --input FILE --output FILE --config configs/single_optimization_config.json
 ```
 
-`--output` and `--output-dir` are mutually exclusive. `--output-dir DIR` writes
+`--output` and `--output-dir` are mutually exclusive. With `--output`, a path carrying an extension (`results.csv`) is written as a file; a path without one (`results`) is treated as a directory. `--output-dir DIR` writes
 the script's standard filename into DIR (this is what the MCP `submit_*` tools
 use):
 

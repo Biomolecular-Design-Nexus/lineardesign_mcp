@@ -549,7 +549,9 @@ def main():
     # Output options
     output_group = parser.add_mutually_exclusive_group()
     output_group.add_argument('--output', '-o', type=str,
-                        help='Output file or directory to save results')
+                        help='Output file or directory to save results: a path '
+                             'with an extension (results.csv) is a file, a path '
+                             'without one (results) is a directory')
     output_group.add_argument('--output-dir', type=str,
                         help='Directory for results (batch_results.{csv,json,txt})')
     parser.add_argument('--format', type=str, choices=['csv', 'json', 'text', 'all'],

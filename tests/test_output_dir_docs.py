@@ -33,3 +33,13 @@ def test_documented_output_dir_filenames_match_reality(tmp_path):
         assert produced == [expected], f"{script}: produced {produced}"
         documented = expected if script != "batch_processing.py" else "batch_results."
         assert documented in readme, f"{script}: {documented} not documented"
+
+
+def test_output_flag_rule_is_documented():
+    """BUG-CJ: a suffix-less --output is a directory; the docs must say so."""
+    readme = README.read_text()
+    assert "without one" in readme and "treated as a directory" in readme
+    help_text = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "batch_processing.py"), "--help"],
+        cwd=str(ROOT), capture_output=True, text=True, timeout=60).stdout
+    assert "is a directory" in help_text
