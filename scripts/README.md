@@ -138,23 +138,22 @@ def run_batch_processing(
 
 ## Return Format
 
-All functions return a consistent dictionary:
+Every function returns a dict carrying `status` plus `formatted_output` (the
+human-readable report) and the keys that apply to it. The result/output/
+metadata keys are **not** uniform — see the table:
 
-```python
-{
-    "result": Dict[str, Any],           # Main computation result
-    "results": List[Dict[str, Any]],    # For multiple results
-    "formatted_output": str,            # Human-readable output
-    "output_file": str,                 # Path to saved file (if any)
-    "output_files": Dict[str, str],     # Multiple output files (batch processing)
-    "metadata": {
-        "input_sequences": List[str],    # Input data used
-        "config": Dict[str, Any],        # Configuration used
-        "total_time": float,             # Execution time
-        # ... other metadata
-    }
-}
-```
+| Function | Result keys | Output key(s) | metadata keys |
+|---|---|---|---|
+| `run_single_optimization` | `result` | `output_file` | `config`, `input_protein` |
+| `run_lambda_optimization` | `results`, `lambda_values` | `output_file` | `config`, `input_sequences` |
+| `run_codon_usage_optimization` | `results`, `organisms` | `output_file` | `config`, `codon_tables`, `input_sequences` |
+| `run_batch_processing` | `results`, `statistics` | `output_files` | `config`, `total_sequences`, `total_time` |
+
+Notes:
+- `results` is always a **flat** list of records (one per sequence / lambda /
+  organism, each record carrying its own `lambda`/`organism`).
+- `metadata.config` is JSON-safe: `valid_amino_acids` is exported as a sorted
+  list rather than a Python set.
 
 ## Dependencies
 
