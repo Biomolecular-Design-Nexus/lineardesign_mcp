@@ -58,6 +58,17 @@ python scripts/batch_processing.py --input examples/data/test_sequences.fasta --
 python scripts/single_optimization.py --input FILE --output FILE --config configs/single_optimization_config.json
 ```
 
+`--output` and `--output-dir` are mutually exclusive. `--output-dir DIR` writes
+the script's standard filename into DIR (this is what the MCP `submit_*` tools
+use):
+
+| Script | File written into `--output-dir` |
+|---|---|
+| `single_optimization.py` | `single_optimization_results.txt` |
+| `lambda_optimization.py` | `lambda_optimization_results.csv` |
+| `codon_usage_optimization.py` | `codon_usage_optimization_results.txt` |
+| `batch_processing.py` | `batch_results.<ext>` for the chosen `--format` (csv/json/text, or all three with `all`) |
+
 ## Shared Library
 
 Common functions are in `scripts/lib/`:
