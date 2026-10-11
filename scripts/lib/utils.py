@@ -24,7 +24,15 @@ def validate_protein_sequence(sequence: str, valid_amino_acids: Set[str] = None)
     if valid_amino_acids is None:
         valid_amino_acids = set('ACDEFGHIKLMNPQRSTVWY*')
 
-    return all(aa.upper() in valid_amino_acids for aa in sequence)
+    if sequence is None:
+        return False
+    # An empty sequence is not a protein (the configs declare min_length 1),
+    # and all() over "" would otherwise report it as valid. Surrounding
+    # whitespace is tolerated because that is how sequences arrive from files.
+    cleaned = sequence.strip()
+    if not cleaned:
+        return False
+    return all(aa.upper() in valid_amino_acids for aa in cleaned)
 
 def format_runtime(seconds: float) -> str:
     """
