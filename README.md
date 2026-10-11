@@ -462,7 +462,7 @@ asyncio.run(show_tools())
 ls -la jobs/
 
 # View recent job logs
-tail -50 jobs/*/job.log
+tail -n 50 jobs/*/job.log
 
 # Check job status directly
 python -c "
