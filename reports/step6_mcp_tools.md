@@ -380,10 +380,12 @@ Use submit_comprehensive_analysis with input_data "research_sequences.fasta"
   "status": "success",
   "supported_organisms": {
     "human": "Homo sapiens (human)",
-    "yeast": "Saccharomyces cerevisiae",
-    "ecoli": "Escherichia coli"
+    "yeast": "Saccharomyces cerevisiae (baker's yeast)",
+    "ecoli": "Escherichia coli",
+    "mouse": "Mus musculus (house mouse)"
   },
-  "total": 3
+  "total": 4,
+  "available_tables": ["yeast", "human"]
 }
 ```
 

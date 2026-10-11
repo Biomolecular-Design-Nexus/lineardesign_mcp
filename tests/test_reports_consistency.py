@@ -39,3 +39,16 @@ def test_historical_reports_point_at_the_current_docs():
         assert "historical" in head or "superseded" in head, (
             f"{name} is not marked as a historical snapshot"
         )
+
+
+def test_api_doc_organism_example_matches_the_implementation():
+    """BUG-AP: step6 listed 3 organisms; the tool returns 4 + available_tables."""
+    import sys
+    sys.path.insert(0, str(ROOT / "src"))
+    import server
+
+    real = server.get_supported_organisms()
+    text = API_DOC.read_text()
+    for code in real["supported_organisms"]:
+        assert f'"{code}"' in text, f"{code} missing from the API doc example"
+    assert f'"total": {len(real["supported_organisms"])}' in text
