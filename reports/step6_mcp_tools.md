@@ -51,9 +51,13 @@ src/
 ### Job Lifecycle
 ```
 1. Submit → job_id returned → Status: pending
+   (jobs beyond max_concurrent_jobs stay pending until a slot frees)
 2. Execution starts → Status: running
-3. Job completes → Status: completed
-4. Results available via get_job_result()
+3. Terminal states:
+   - completed → results available via get_job_result()
+   - failed    → see get_job_log(); status carries `error`
+   - cancelled → via cancel_job() (sticky; a cancel while pending
+                 prevents the job from starting)
 ```
 
 ## Sync Tools (Fast Operations — Short Sequences)

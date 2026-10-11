@@ -149,3 +149,15 @@ def test_api_doc_python_commands_reference_existing_files():
         if not (ROOT / script).exists():
             problems.append(script)
     assert not problems, f"step6 documents missing scripts: {problems}"
+
+
+def test_api_doc_job_lifecycle_covers_every_status():
+    """BUG-CE: the Job Lifecycle block listed only pending/running/completed,
+    omitting the observable failed and cancelled terminal states."""
+    import sys
+    sys.path.insert(0, str(ROOT / "src"))
+    from jobs.manager import JobStatus
+
+    block = API_DOC.read_text().split("### Job Lifecycle", 1)[1].split("```", 2)[1]
+    missing = [s.value for s in JobStatus if s.value not in block]
+    assert not missing, f"lifecycle omits {missing}"
