@@ -204,7 +204,7 @@ For large datasets and comprehensive analysis:
 | Tool | Description | Use Cases |
 |------|-------------|-----------|
 | `submit_lambda_optimization` | Extensive lambda sweeps | >5 λ values, >10 sequences |
-| `submit_codon_optimization` | Multi-organism comparison | >3 organisms, >20 sequences |
+| `submit_codon_optimization` | Multi-organism comparison | both bundled organisms (human, yeast), >20 sequences |
 | `submit_batch_processing` | Large dataset processing | >100 sequences |
 | `submit_comprehensive_analysis` | Complete analysis pipeline | Research workflows |
 
@@ -351,7 +351,7 @@ domains and keep batch inputs within a few hundred residues.
 
 ### When to Use Submit API
 - **Extensive parameter sweeps**: >5 lambda values
-- **Multi-organism analysis**: >3 organisms
+- **Multi-organism analysis**: both bundled organisms (human, yeast)
 - **Large datasets**: >100 sequences
 - **Research pipelines**: Comprehensive analysis
 - **Long-running tasks**: Expected >30 seconds

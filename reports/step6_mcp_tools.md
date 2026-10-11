@@ -229,7 +229,7 @@ Use batch_process_small with input_data "examples/data/small_proteins.fasta" and
 | Tool | Description | Source Script | Est. Runtime | Use Cases |
 |------|-------------|---------------|--------------|-----------|
 | `submit_lambda_optimization` | Extensive lambda sweeps | `lambda_optimization.py` | Variable | >5 λ values, >10 sequences |
-| `submit_codon_optimization` | Multi-organism comparison | `codon_usage_optimization.py` | Variable | >3 organisms, >20 sequences |
+| `submit_codon_optimization` | Multi-organism comparison | `codon_usage_optimization.py` | Variable | human+yeast, >20 sequences |
 | `submit_batch_processing` | Large dataset processing | `batch_processing.py` | Variable | >100 sequences |
 | `submit_comprehensive_analysis` | Complete analysis pipeline | Multiple | Variable | Research workflows |
 
@@ -483,7 +483,7 @@ Use submit_comprehensive_analysis with input_data "research_sequences.fasta"
 
 ### Submit API Recommendations
 - **Extensive lambda sweeps**: >5 values or >10 sequences
-- **Multi-organism analysis**: >3 organisms or >20 sequences
+- **Multi-organism analysis**: both bundled organisms (human, yeast) or >20 sequences
 - **Large batches**: >100 sequences
 - **Research pipelines**: Comprehensive analysis
 
