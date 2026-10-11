@@ -59,6 +59,27 @@ def _normalize_sequence_input(value):
     return value
 
 
+def _count_batch_sequences(value) -> int:
+    """Best-effort count of the sequences a sync batch would process.
+
+    Mirrors scripts/batch_processing._parse_batch_input for lists, FASTA/text
+    files and directories, so the sync tool can enforce its documented limit
+    before doing any work.
+    """
+    if isinstance(value, (list, tuple)):
+        return len(value)
+    path = Path(str(value))
+    if path.is_file():
+        text = path.read_text()
+        records = [line for line in text.splitlines() if line.startswith(">")]
+        if records:
+            return len(records)
+        return sum(1 for line in text.splitlines() if line.strip())
+    if path.is_dir():
+        return sum(_count_batch_sequences(child) for child in sorted(path.glob("*")) if child.is_file())
+    return 0
+
+
 def _run_script_quietly(func, **kwargs):
     """Run an in-process script function with its stdout redirected to stderr.
 
@@ -323,7 +344,9 @@ def batch_process_small(
         input_data: FASTA file path, directory, or list of sequences
         lambda_value: Lambda parameter for optimization
         output_format: Output format ("json", "csv", "text")
-        batch_size: Maximum sequences to process (safety limit: 100)
+        batch_size: Sequences per internal chunk (safety limit: 100). The sync
+            tool also rejects inputs with more than 100 sequences — use
+            submit_batch_processing for larger sets.
         output_file: Optional path to save results
         verbose: Print detailed progress information
 
@@ -340,6 +363,16 @@ def batch_process_small(
             return {
                 "status": "error",
                 "error": "Batch size too large for sync operation. Use submit_batch_processing for >100 sequences."
+            }
+
+        # Enforce the documented input limit (previously only batch_size was
+        # checked, so a 150-sequence call ran synchronously).
+        sequence_count = _count_batch_sequences(_normalize_sequence_input(input_data))
+        if sequence_count > 100:
+            return {
+                "status": "error",
+                "error": (f"{sequence_count} sequences is too many for the sync tool "
+                          "(limit: 100). Use submit_batch_processing for larger sets.")
             }
 
         result = _run_script_quietly(run_batch_processing,
