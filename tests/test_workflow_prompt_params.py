@@ -75,3 +75,11 @@ def test_test_prompts_md_uses_the_required_input_data():
                 "optimize_lambda_tuning with sequences=",
                 "optimize_codon_usage with protein="):
         assert bad not in text, f"test_prompts.md still uses: {bad}"
+
+
+def test_test_prompts_md_does_not_use_removed_parameters():
+    """BUG-BQ: Prompt 19 passed `organisms` to submit_comprehensive_analysis,
+    which no longer accepts it (removed in BUG-Q)."""
+    text = (ROOT / "tests" / "test_prompts.md").read_text()
+    block = text.split("### Prompt 19", 1)[1].split("###", 1)[0]
+    assert "organisms" not in block, "Prompt 19 still passes organisms"

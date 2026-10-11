@@ -100,7 +100,7 @@ Submit a batch processing job for examples/data/test_sequences.fasta with output
 
 ### Prompt 19: Submit Comprehensive Analysis
 ```
-Submit a comprehensive analysis for examples/data/small_proteins.fasta with lambda_range=[0, 3, 1] and organisms=["human", "yeast"] using submit_comprehensive_analysis
+Submit a comprehensive analysis for examples/data/small_proteins.fasta with lambda_range=[0, 3, 1] using submit_comprehensive_analysis
 ```
 
 ### Prompt 20: List All Jobs
