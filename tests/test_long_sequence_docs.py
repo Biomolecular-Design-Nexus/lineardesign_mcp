@@ -59,3 +59,13 @@ def test_length_limit_section_gives_the_300aa_cost():
     head = section.split("###", 1)[0]
     assert "300 aa" in head and "s" in head
     assert ("67" in head) or ("68" in head) or ("minute" in head.lower())
+
+
+def test_examples_readme_only_references_processable_inputs():
+    """BUG-BE/BF: examples/README.md also pointed UC-003/UC-004 at the spike."""
+    text = (ROOT / "examples" / "README.md").read_text()
+    referenced = set(re.findall(r"examples/data/([A-Za-z0-9_.-]+)", text))
+    lengths = _fasta_max_lengths()
+    too_long = {n: lengths.get(n) for n in referenced
+                if n.endswith(".fasta") and lengths.get(n, 0) > PRACTICAL_LIMIT}
+    assert not too_long, f"examples/README.md uses unprocessable inputs: {too_long}"

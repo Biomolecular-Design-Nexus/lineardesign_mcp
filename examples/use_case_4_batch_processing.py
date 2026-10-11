@@ -162,8 +162,10 @@ def parse_batch_output(output, input_sequences, lambda_val, total_time, verbose)
             runtime_str = line.split(':')[1].strip()
             current_result['individual_runtime'] = runtime_str
 
-    # Add the last result
-    if current_result:
+    # Only keep records that actually carry an optimisation result; a
+    # sequence the binary could not process (very long input) would otherwise
+    # be counted as "processed" with CAI/MFE of 0.
+    if current_result and 'mrna_sequence' in current_result and 'cai' in current_result:
         results.append(current_result)
 
     return results
@@ -269,7 +271,7 @@ def process_in_batches(sequences, batch_size, lambda_val, repo_path):
             batch_results = run_lineardesign_batch(batch, lambda_val, verbose=True, repo_path=repo_path)
             all_results.extend(batch_results)
         except Exception as e:
-            print(f"Error processing batch {batch_num}: {e}")
+            print(f"Error processing batch {batch_num}: {e}", file=sys.stderr)
 
     return all_results
 
@@ -434,6 +436,19 @@ Examples:
             print("No results generated", file=sys.stderr)
             return 1
 
+        # A partial run is a failure: report it explicitly and exit non-zero.
+        if len(results) < len(sequences):
+            missing = len(sequences) - len(results)
+            print(
+                f"Error: {missing} of {len(sequences)} sequences produced no result "
+                "(very long sequences may hang or yield nothing); see README "
+                "'Sequence Length Limit'",
+                file=sys.stderr,
+            )
+            exit_code = 1
+        else:
+            exit_code = 0
+
         # Generate summary
         summary_report = generate_summary_report(results)
         print(summary_report)
@@ -463,7 +478,7 @@ Examples:
         else:
             print("No output location specified")
 
-        return 0
+        return exit_code
 
     except Exception as e:
         print(f"Error: {e}", file=sys.stderr)

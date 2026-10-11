@@ -84,12 +84,27 @@ def run_lineardesign_codon_usage(sequences, codon_table_file, lambda_val=0.0, re
 
         # Parse output
         results = parse_codon_usage_output(stdout, sequences, codon_table_file)
+        _ensure_results_complete(results)
 
         return results
 
     finally:
         # Return to original directory
         os.chdir(original_dir)
+
+def _ensure_results_complete(records):
+    """Fail loudly when LinearDesign returned no usable mRNA/CAI for an input.
+
+    Very long sequences make the binary emit nothing (see README "Sequence
+    Length Limit"); without this check the formatter raised KeyError: 'cai'.
+    """
+    bad = [r for r in records if "mrna_sequence" not in r or "cai" not in r]
+    if not records or bad:
+        raise RuntimeError(
+            "LinearDesign produced no usable result for at least one input; "
+            "very long sequences may hang or yield nothing"
+        )
+
 
 def parse_codon_usage_output(output, input_sequences, codon_table_file):
     """
@@ -203,7 +218,7 @@ def compare_organisms(sequences, organisms, repo_path="repo/LinearDesign"):
             results = run_lineardesign_codon_usage(sequences, codon_table, repo_path=repo_path)
             all_results[organism] = results
         except Exception as e:
-            print(f"Warning: Failed to process {organism}: {e}")
+            print(f"Warning: Failed to process {organism}: {e}", file=sys.stderr)
             all_results[organism] = []
 
     return all_results
@@ -344,6 +359,14 @@ Examples:
             # Compare across organisms
             organisms = ['human', 'yeast']
             organism_results = compare_organisms(sequences, organisms, args.repo_path)
+            if not any(organism_results.values()):
+                print(
+                    "Error: no organism produced a result for these sequences; "
+                    "very long inputs may yield nothing (see README "
+                    "'Sequence Length Limit')",
+                    file=sys.stderr,
+                )
+                return 1
             formatted_output = format_comparison_results(organism_results)
 
         else:

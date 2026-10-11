@@ -34,7 +34,7 @@ python examples/use_case_2_lambda_optimization.py --sequences MNDTEAI,MLDQVNKLKY
 **Example Usage:**
 ```bash
 python examples/use_case_3_codon_usage_optimization.py --protein MNDTEAI --organism yeast
-python examples/use_case_3_codon_usage_optimization.py --input examples/data/multiple_proteins.fasta --compare-organisms
+python examples/use_case_3_codon_usage_optimization.py --input examples/data/test_sequences.fasta --compare-organisms
 ```
 
 ### UC-004: Batch Processing with Detailed Analysis
@@ -44,8 +44,8 @@ python examples/use_case_3_codon_usage_optimization.py --input examples/data/mul
 
 **Example Usage:**
 ```bash
-python examples/use_case_4_batch_processing.py --input examples/data/multiple_proteins.fasta --output results.csv
-python examples/use_case_4_batch_processing.py --input examples/data/multiple_proteins.fasta --format json --batch-size 10
+python examples/use_case_4_batch_processing.py --input examples/data/test_sequences.fasta --output results.csv
+python examples/use_case_4_batch_processing.py --input examples/data/test_sequences.fasta --format json --batch-size 10
 ```
 
 ## Example Data
@@ -106,5 +106,5 @@ python examples/use_case_4_batch_processing.py --input examples/data/multiple_pr
 
 4. **Batch processing**:
    ```bash
-   python examples/use_case_4_batch_processing.py --input examples/data/multiple_proteins.fasta --output results.csv
+   python examples/use_case_4_batch_processing.py --input examples/data/test_sequences.fasta --output results.csv
    ```
