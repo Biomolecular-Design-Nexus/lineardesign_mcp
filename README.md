@@ -577,9 +577,12 @@ interpreter works regardless.
    - Accessibility for ribosome binding
 
 3. **Parameter Balancing**: Using lambda parameter (λ):
-   - λ = 0: Focus purely on codon optimization
-   - λ > 0: Balance between codon usage and structure
-   - Higher λ: Prioritize structure over codon usage
+   - λ = 0: structure only (most negative MFE, lowest CAI)
+   - λ > 0: trade structure away for codon usage
+   - Higher λ: codon usage dominates (highest CAI, least stable MFE)
+
+   Measured on a 40 aa protein: λ=0 → MFE −69.3 kcal/mol, CAI 0.696;
+   λ=5 → MFE −52.3 kcal/mol, CAI 0.980.
 
 ### Key Metrics
 

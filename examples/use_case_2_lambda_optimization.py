@@ -6,8 +6,8 @@ This script optimizes multiple protein sequences with different lambda values
 to balance mRNA stability (MFE) and codon adaptation index (CAI).
 
 Lambda is a hyperparameter that balances:
-- Lower lambda (0): Focus on codon optimization (higher CAI)
-- Higher lambda: Focus on RNA structure stability (lower MFE)
+- Lower lambda (0): focus on RNA structure stability (more negative MFE, lower CAI)
+- Higher lambda: focus on codon optimization (higher CAI, less stable MFE)
 
 Key features:
 - Batch processing of multiple sequences

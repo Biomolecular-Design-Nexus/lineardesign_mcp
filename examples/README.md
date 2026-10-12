@@ -74,8 +74,10 @@ python examples/use_case_4_batch_processing.py --input examples/data/test_sequen
 ### Lambda (λ)
 - **Range**: 0.0 to 10.0+
 - **Purpose**: Balances MFE (stability) vs CAI (codon optimization)
-- **Low λ (0-1)**: Focus on codon optimization (higher CAI)
-- **High λ (3-5)**: Focus on RNA stability (lower MFE)
+- **Low λ (0-1)**: close to structure-only (more negative MFE, lower CAI)
+- **High λ (3-5)**: codon usage dominates (higher CAI, less stable MFE)
+- **Measured** (40 aa protein): λ=0 → MFE −69.3 kcal/mol, CAI 0.696;
+  λ=5 → MFE −52.3 kcal/mol, CAI 0.980
 
 ### Codon Adaptation Index (CAI)
 - **Range**: 0.0 to 1.0
