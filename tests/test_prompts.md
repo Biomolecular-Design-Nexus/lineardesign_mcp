@@ -90,7 +90,7 @@ Check the status of job <job_id> (replace with actual job ID from previous step)
 
 ### Prompt 17: Submit Codon Optimization
 ```
-Submit a codon optimization job for examples/data/small_proteins.fasta comparing organisms=["human", "yeast", "ecoli"] using submit_codon_optimization
+Submit a codon optimization job for examples/data/small_proteins.fasta comparing organisms=["human", "yeast"] using submit_codon_optimization
 ```
 
 ### Prompt 18: Submit Batch Processing
@@ -157,7 +157,8 @@ and finally analyze it with lambda tuning to find the best MFE vs CAI trade-off.
 ### Scenario 2: Comparative Organism Analysis
 ```
 Take the sequences from examples/data/small_proteins.fasta and compare how they optimize
-for human vs yeast vs ecoli codon usage. Show me which organism gives the best CAI for each sequence.
+for human vs yeast codon usage. Show me which organism gives the best CAI for each sequence.
+(Other hosts need a custom codon table via `--codon-table`.)
 ```
 
 ### Scenario 3: Parameter Optimization Workflow

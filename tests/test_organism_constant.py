@@ -72,3 +72,12 @@ def test_example_docstrings_do_not_offer_unbundled_organisms():
     text = (ROOT / "examples" / "use_case_3_codon_usage_optimization.py").read_text()
     assert "(human, yeast, E. coli, etc.)" not in text
     assert "custom table" in text.lower() or "codon-table" in text.lower()
+
+
+def test_test_prompts_do_not_use_unbundled_organisms():
+    """BUG-DO: Prompt 17 asked for organisms=["human","yeast","ecoli"] -- the
+    call BUG-CU proved fails with "Unsupported organism(s): ['ecoli']" -- and
+    Scenario 2 asked to compare ecoli codon usage too."""
+    text = (ROOT / "tests" / "test_prompts.md").read_text().lower()
+    assert '"ecoli"' not in text
+    assert "vs ecoli" not in text
