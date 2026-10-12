@@ -55,7 +55,7 @@ python scripts/codon_usage_optimization.py --protein MNDTEAI --organism yeast --
 python scripts/batch_processing.py --input examples/data/test_sequences.fasta --format csv --output results/batch.csv
 
 # With custom config
-python scripts/single_optimization.py --input FILE --output FILE --config configs/single_optimization_config.json
+python scripts/single_optimization.py --input examples/data/single_protein.txt --output results/single.txt --config configs/single_optimization_config.json
 ```
 
 `--output` and `--output-dir` are mutually exclusive in all four scripts.

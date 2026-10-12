@@ -31,3 +31,20 @@ def test_placeholder_paths_keep_the_documented_layout():
         if "/path/to/server.py" in path.read_text():
             leaked.append(str(path.relative_to(ROOT)))
     assert not leaked, f"placeholder collapsed the project layout in: {leaked}"
+
+
+def test_command_examples_have_no_bare_placeholder_tokens():
+    """BUG-CT: `--input FILE --output FILE` is not a runnable example.
+
+    Every path in a documented command must be a real repository path or an
+    explicit `<placeholder>` (the convention from BUG-CN); a bare ALL-CAPS
+    token like FILE/DIR looks real but does not exist, so the command fails
+    with a file-not-found error if copied verbatim.
+    """
+    bad = re.compile(r"--(input|output|config|codon-table|directory)\s+(FILE|DIR|PATH)\b")
+    hits = []
+    for doc in DOCS:
+        for i, line in enumerate((ROOT / doc).read_text().splitlines(), 1):
+            if bad.search(line):
+                hits.append(f"{doc}:{i}")
+    assert not hits, f"bare placeholder token in documented commands: {hits}"
