@@ -7,7 +7,8 @@ to improve translation efficiency in different host organisms.
 
 Key features:
 - Support for custom codon usage frequency tables
-- Organism-specific optimization (human, yeast, E. coli, etc.)
+- Organism-specific optimization (human, yeast; other hosts such as
+  E. coli need a custom codon table via --codon-table)
 - Comparison between different codon usage tables
 - CAI calculation based on host organism preferences
 

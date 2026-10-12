@@ -64,3 +64,11 @@ def test_shipped_config_declares_only_bundled_organisms():
     declared = set(cfg["organisms"]["supported"])
     bundled = set(_script_config()["codon_table_map"].keys())
     assert declared == bundled, f"{declared} != bundled tables {bundled}"
+
+
+def test_example_docstrings_do_not_offer_unbundled_organisms():
+    """BUG-DK: use_case_3 advertised "human, yeast, E. coli, etc." although its
+    --organism choices are {human, yeast}; E. coli needs --codon-table."""
+    text = (ROOT / "examples" / "use_case_3_codon_usage_optimization.py").read_text()
+    assert "(human, yeast, E. coli, etc.)" not in text
+    assert "custom table" in text.lower() or "codon-table" in text.lower()
