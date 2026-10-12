@@ -259,7 +259,7 @@ Use batch_process_small with input_data "examples/data/small_proteins.fasta" and
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
 | input_data | str | Yes | - | FASTA file or sequences |
-| lambda_range | List[float] | Yes | - | Lambda values [start,stop,step] or list |
+| lambda_range | List[float] | Yes | - | Lambda sweep [start, stop, step] |
 | sequences | str | No | None | Direct sequences |
 | output_dir | str | No | None | Output directory |
 | job_name | str | No | auto | Job name for tracking |

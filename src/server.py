@@ -248,6 +248,11 @@ def optimize_lambda_tuning(
         → Returns comparative results showing MFE vs CAI trade-offs
     """
     try:
+        if lambda_range is not None and len(lambda_range) != 3:
+            return {
+                "status": "error",
+                "error": "lambda_range must be [start, stop, step] (exactly 3 values)",
+            }
         # Use provided sequences or input_data
         sequence_input = sequences.split(",") if sequences else _normalize_sequence_input(input_data)
 
@@ -417,7 +422,7 @@ def submit_lambda_optimization(
 
     Args:
         input_data: FASTA file path or comma-separated sequences
-        lambda_range: List of lambda values [start, stop, step] or explicit list
+        lambda_range: Sweep parameters [start, stop, step]
         sequences: Direct comma-separated protein sequences (alternative to input_data)
         output_dir: Directory to save outputs
         job_name: Optional name for the job (for easier tracking)
@@ -434,12 +439,17 @@ def submit_lambda_optimization(
     """
     script_path = str(SCRIPTS_DIR / "lambda_optimization.py")
 
-    # Parse lambda range
-    if len(lambda_range) == 3:
-        start, stop, step = lambda_range
-        lambda_str = f"{start},{stop},{step}"
-    else:
-        lambda_str = ",".join(map(str, lambda_range))
+    # lambda_range is [start, stop, step]: the CLI is argparse nargs=3 and the
+    # script unpacks exactly three values, so an arbitrary list is not
+    # supported. Reject it clearly instead of submitting a job that dies with
+    # "unrecognized arguments" (BUG-CV).
+    if lambda_range is None or len(lambda_range) != 3:
+        return {
+            "status": "error",
+            "error": "lambda_range must be [start, stop, step] (exactly 3 values)",
+        }
+    start, stop, step = lambda_range
+    lambda_str = f"{start},{stop},{step}"
 
     args = {
         "input" if not sequences else "sequences": sequences or input_data,
