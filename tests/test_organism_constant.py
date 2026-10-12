@@ -53,3 +53,14 @@ def test_codon_tool_docstrings_do_not_advertise_unbundled_organisms():
         if bad:
             problems.append((tool, sorted(bad)))
     assert not problems, f"tool docstrings advertise unusable organisms: {problems}"
+
+
+def test_shipped_config_declares_only_bundled_organisms():
+    """BUG-CY: configs/../codon...json's organisms.supported listed ecoli
+    while its own codon_table_map (and the script) ship only human/yeast."""
+    import json
+
+    cfg = json.loads((ROOT / "configs" / "codon_usage_optimization_config.json").read_text())
+    declared = set(cfg["organisms"]["supported"])
+    bundled = set(_script_config()["codon_table_map"].keys())
+    assert declared == bundled, f"{declared} != bundled tables {bundled}"

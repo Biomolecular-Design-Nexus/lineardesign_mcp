@@ -26,8 +26,7 @@
   "organisms": {
     "supported": [
       "human",
-      "yeast",
-      "ecoli"
+      "yeast"
     ],
     "default": "human",
     "codon_table_map": {
