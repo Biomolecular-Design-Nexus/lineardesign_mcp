@@ -149,7 +149,7 @@ def run_batch_processing(
     input_data: Union[str, Path, List[str]],
     output_file: Optional[Union[str, Path]] = None,
     config: Optional[Dict[str, Any]] = None,
-    **kwargs  # lambda_value, lambda_range, format, batch_size, comprehensive,
+    **kwargs  # lambda_value, lambda_range, format, batch_size,
               # verbose
 ) -> Dict[str, Any]
 ```

@@ -580,12 +580,15 @@ def submit_comprehensive_analysis(
     job_name: Optional[str] = None
 ) -> dict:
     """
-    Submit comprehensive analysis combining lambda tuning and codon optimization.
+    Submit a comprehensive batch analysis: a lambda sweep over the batch
+    pipeline, saving every output format with summary statistics.
 
-    This meta-tool runs multiple optimization strategies on the input sequences:
-    1. Lambda parameter sweeps
-    2. Multi-organism codon optimization
-    3. Batch processing with statistics
+    This meta-tool runs:
+    1. Lambda parameter sweeps over the batch pipeline
+    2. Batch processing with statistics, saving csv + json + text
+
+    Organism/codon comparison is NOT part of this job -- use
+    submit_codon_optimization for that.
 
     Args:
         input_data: FASTA file path containing sequences to analyze

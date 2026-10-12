@@ -541,9 +541,9 @@ def main():
     parser.add_argument('--lambda', type=float, default=None,
                         help='Lambda parameter value (default: 0.0)')
     parser.add_argument('--lambda-range', nargs=3, type=float, metavar=('START', 'STOP', 'STEP'),
-                        help='Sweep a lambda range (used with --comprehensive)')
+                        help='Sweep a lambda range: START STOP STEP')
     parser.add_argument('--comprehensive', action='store_true',
-                        help='Run every lambda in --lambda-range and save all output formats')
+                        help='Write every output format (csv, json and text)')
     parser.add_argument('--batch-size', type=int, default=None,
                         help='Number of sequences to process per batch (default: 100)')
 
@@ -593,8 +593,6 @@ def main():
     if args.output_dir:
         # tell the writer that the target is a directory (BUG-CI)
         kwargs['output_is_dir'] = True
-    if args.comprehensive:
-        kwargs['comprehensive'] = True
     if args.lambda_range:
         kwargs['lambda_range'] = args.lambda_range
 
