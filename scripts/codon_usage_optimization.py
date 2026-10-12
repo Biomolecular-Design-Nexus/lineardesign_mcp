@@ -47,6 +47,15 @@ DEFAULT_CONFIG = {
 # ==============================================================================
 # Core Function (main logic extracted from use case)
 # ==============================================================================
+def _looks_like_a_path(value: str) -> bool:
+    """True when a missing input names a file rather than a bare sequence.
+
+    A protein sequence only contains amino-acid letters, so '/', '\\' or a
+    dotted suffix means the caller meant a path (BUG-CX).
+    """
+    return any(sep in value for sep in ("/", "\\")) or bool(Path(value).suffix)
+
+
 def run_codon_usage_optimization(
     input_data: Union[str, Path, List[str]],
     output_file: Optional[Union[str, Path]] = None,
@@ -141,6 +150,8 @@ def _parse_input_sequences(input_data: Union[str, Path, List[str]], kwargs: Dict
     elif os.path.exists(str(input_data)):
         # FASTA file
         return _read_fasta_file_with_ids(input_data)
+    elif _looks_like_a_path(str(input_data)):
+        raise FileNotFoundError(f"Input file not found: {input_data}")
     else:
         # Single sequence string
         return [("sequence", str(input_data).strip())]

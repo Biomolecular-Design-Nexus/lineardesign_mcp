@@ -41,6 +41,15 @@ DEFAULT_CONFIG = {
 # ==============================================================================
 # Core Function (main logic extracted from use case)
 # ==============================================================================
+def _looks_like_a_path(value: str) -> bool:
+    """True when a missing input names a file rather than a bare sequence.
+
+    A protein sequence only contains amino-acid letters, so '/', '\\' or a
+    dotted suffix means the caller meant a path (BUG-CX).
+    """
+    return any(sep in value for sep in ("/", "\\")) or bool(Path(value).suffix)
+
+
 def run_single_optimization(
     input_data: Union[str, Path],
     output_file: Optional[Union[str, Path]] = None,
@@ -77,12 +86,10 @@ def run_single_optimization(
         protein_sequence = kwargs['protein'].strip()
     elif os.path.exists(str(input_data)):
         # Input is a file
-        input_file = Path(input_data)
-        if not input_file.exists():
-            raise FileNotFoundError(f"Input file not found: {input_file}")
-
-        with open(input_file, 'r') as f:
+        with open(Path(input_data), 'r') as f:
             protein_sequence = f.read().strip()
+    elif _looks_like_a_path(str(input_data)):
+        raise FileNotFoundError(f"Input file not found: {input_data}")
     else:
         # Input is a protein sequence string
         protein_sequence = str(input_data).strip()
