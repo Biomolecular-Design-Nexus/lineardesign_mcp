@@ -177,3 +177,62 @@ def test_api_doc_uses_real_fastmcp_subcommands():
     documented = set(re.findall(r"fastmcp ([a-z][a-z-]+)", API_DOC.read_text()))
     unknown = documented - available
     assert not unknown, f"step6 uses unknown fastmcp subcommands: {unknown}"
+
+
+def _live_payloads():
+    import tempfile
+
+    import server
+
+    return {
+        "optimize_single_sequence": server.optimize_single_sequence(input_data="MNDTEAI"),
+        "optimize_lambda_tuning": server.optimize_lambda_tuning(input_data="MNDTEAI", lambda_value=1.0),
+        "optimize_codon_usage": server.optimize_codon_usage(input_data="MNDTEAI", organism="yeast"),
+        "batch_process_small": server.batch_process_small(
+            input_data="examples/data/small_proteins.fasta", output_format="json"
+        ),
+        "validate_protein_sequence": server.validate_protein_sequence("MNDTEAI"),
+        "get_supported_organisms": server.get_supported_organisms(),
+        "get_example_data": server.get_example_data(),
+        "submit_lambda_optimization": server.submit_lambda_optimization(
+            input_data="MNDTEAI", lambda_range=[0, 1, 1], output_dir=tempfile.mkdtemp()
+        ),
+    }
+
+
+def _keys(obj):
+    if isinstance(obj, dict):
+        return set(obj)
+    if isinstance(obj, list) and obj:
+        return _keys(obj[0])
+    return set()
+
+
+def _doc_only_keys(doc_obj, live_obj, path=""):
+    out = [f"{path}{k}" for k in _keys(doc_obj) - _keys(live_obj)]
+    if isinstance(doc_obj, dict) and isinstance(live_obj, dict):
+        for k in set(doc_obj) & set(live_obj):
+            out += _doc_only_keys(doc_obj[k], live_obj[k], f"{path}{k}.")
+    return sorted(out)
+
+
+def test_api_doc_return_examples_have_no_phantom_keys():
+    """BUG-DA: the single/codon return examples showed legacy keys
+    (`result.structure`, `result.protein`, `metadata.runtime`,
+    `results.sequence`, `results.optimized_codons`) that the tools never emit.
+    """
+    import json
+    import re
+
+    text = API_DOC.read_text()
+    problems = {}
+    for name, live in _live_payloads().items():
+        section = text.split(f"#### {name}", 1)[-1]
+        block = re.search(r"```json\s*(.*?)\s*```", section, re.S)
+        if not block:
+            continue
+        doc_obj = json.loads(block.group(1))
+        phantom = _doc_only_keys(doc_obj, live)
+        if phantom:
+            problems[name] = phantom
+    assert not problems, f"step6 shows keys the tools never return: {problems}"

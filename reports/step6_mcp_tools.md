@@ -88,14 +88,19 @@ src/
   "status": "success",
   "result": {
     "mrna_sequence": "AUGAACGAUACGGAGGCGAUC",
+    "mrna_structure": "......(((.((....)))))",
     "folding_free_energy": -1.1,
+    "energy_units": "kcal/mol",
     "cai": 0.695,
-    "structure": "(((...)))",
-    "protein": "MNDTEAI"
+    "input_protein": "MNDTEAI"
   },
   "metadata": {
-    "runtime": 0.06,
-    "algorithm": "LinearDesign"
+    "input_protein": "MNDTEAI",
+    "config": {
+      "repo_path": "repo/LinearDesign",
+      "script_name": "lineardesign",
+      "binary_command": "python2"
+    }
   }
 }
 ```
@@ -176,13 +181,18 @@ Use optimize_lambda_tuning with input_data="MNDTEAI,MLDQVNKLKYPEVSLT" and lambda
   "status": "success",
   "results": [
     {
-      "organism": "yeast",
-      "sequence": "MNDTEAI",
+      "sequence_id": "sequence",
+      "input_protein": "MNDTEAI",
+      "lambda": 0.0,
       "mrna_sequence": "AUGAACGAUACGGAGGCGAUC",
+      "mrna_structure": "......(((.((....)))))",
+      "folding_free_energy": -1.1,
+      "energy_units": "kcal/mol",
       "cai": 0.56,
-      "optimized_codons": 7
+      "organism": "yeast"
     }
-  ]
+  ],
+  "organisms": ["yeast"]
 }
 ```
 
