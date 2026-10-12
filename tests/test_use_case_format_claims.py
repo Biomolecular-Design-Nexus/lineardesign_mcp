@@ -40,3 +40,25 @@ def test_claimed_output_formats_have_a_writer():
             if name in formats and not has_writer:
                 problems.append((uc, name))
     assert not problems, f"claimed but no writer: {problems}"
+
+
+def test_docstrings_do_not_claim_an_unwritten_fasta_output():
+    """BUG-DR: use_case_2's docstring said "FASTA format input/output support"
+    although it only writes CSV or the formatted text (the README table
+    already says "Text, CSV")."""
+    text = (ROOT / "examples" / "use_case_2_lambda_optimization.py").read_text()
+    assert "FASTA format input/output support" not in text
+
+
+def test_every_claimed_output_format_has_a_writer_in_the_docstring_scripts():
+    """A docstring bullet naming an output format must match a writer."""
+    problems = []
+    for script in sorted((ROOT / "examples").glob("use_case_*.py")):
+        text = script.read_text()
+        doc = text.split('"""')[1]
+        for name, writer in (("FASTA", re.search(r'f\.write\(f?">', text)),
+                             ("JSON", "json.dump" in text),
+                             ("CSV", re.search(r"csv\.(Dict)?Writer", text))):
+            if re.search(rf"{name}[^\n]*(output|format)", doc, re.I) and not writer:
+                problems.append((script.name, name))
+    assert not problems, f"docstring claims an unwritten format: {problems}"

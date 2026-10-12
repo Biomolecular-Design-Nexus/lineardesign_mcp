@@ -13,7 +13,8 @@ Key features:
 - Batch processing of multiple sequences
 - Lambda parameter tuning for stability vs. codon optimization balance
 - Comparative analysis across lambda values
-- FASTA format input/output support
+- FASTA input files (or comma-separated sequences)
+- Text or CSV output
 
 Usage:
     python examples/use_case_2_lambda_optimization.py --input examples/data/test_sequences.fasta --lambda 3
