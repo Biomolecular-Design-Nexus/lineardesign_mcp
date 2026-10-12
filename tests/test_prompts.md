@@ -310,7 +310,7 @@ Verify that all required scripts and dependencies are accessible from the MCP se
 - [ ] Job management functions work correctly
 - [ ] Error handling returns helpful messages
 - [ ] File operations handle all supported formats
-- [ ] Performance meets expectations (sync < 30s, async for longer tasks)
+- [ ] Performance meets expectations (short peptides in seconds; runtime grows with length -- see README "Sequence Length Limit")
 - [ ] No server crashes or hangs
 - [ ] Resource usage stays within reasonable bounds
 - [ ] Concurrent operations work correctly
