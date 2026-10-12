@@ -37,7 +37,7 @@ DEFAULT_CONFIG = {
     "lambda_value": 0.0,
     "validate_sequences": True,
     "valid_amino_acids": set('ACDEFGHIKLMNPQRSTVWY*'),
-    "supported_organisms": ["human", "yeast", "ecoli"],
+    "supported_organisms": ["human", "yeast"],  # == codon_table_map (bundled)
     "codon_table_map": {
         "human": "examples/data/codon_usage_freq_table_human.csv",
         "yeast": "examples/data/codon_usage_freq_table_yeast.csv",

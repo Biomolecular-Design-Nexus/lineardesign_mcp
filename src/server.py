@@ -289,7 +289,8 @@ def optimize_codon_usage(
     Args:
         input_data: Protein sequence string, FASTA file path, or sequence list
         protein: Direct protein sequence string (alternative to input_data)
-        organism: Target organism ("human", "yeast", "ecoli", etc.)
+        organism: Target organism with a bundled table ("human" or "yeast");
+                  other hosts need a custom codon_table
         codon_table: Optional path to custom codon usage table CSV
         compare_organisms: Compare optimization across multiple organisms
         output_file: Optional path to save results
@@ -472,7 +473,7 @@ def submit_codon_optimization(
 
     Args:
         input_data: FASTA file path, protein sequence, or sequence list
-        organisms: List of organism names ["human", "yeast", "ecoli", etc.]
+        organisms: Organisms with a bundled codon table (["human", "yeast"])
         protein: Direct protein sequence string (alternative to input_data)
         output_dir: Directory to save outputs
         job_name: Optional name for the job
@@ -481,8 +482,8 @@ def submit_codon_optimization(
         Dictionary with job_id for tracking the optimization job
 
     Example:
-        submit_codon_optimization("proteins.fasta", organisms=["human", "yeast", "ecoli"])
-        → Compares optimization across all three organisms
+        submit_codon_optimization("proteins.fasta", organisms=["human", "yeast"])
+        → Compares optimization across both bundled organisms
     """
     script_path = str(SCRIPTS_DIR / "codon_usage_optimization.py")
 
