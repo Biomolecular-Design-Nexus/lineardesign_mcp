@@ -5,10 +5,11 @@ LinearDesign MCP Server
 Provides Model Context Protocol tools for mRNA optimization using LinearDesign.
 Supports both synchronous (fast) and asynchronous (submit) APIs.
 
-Available Tools:
+Available Tools (16):
 - Synchronous: optimize_single_sequence, optimize_lambda_tuning, optimize_codon_usage, batch_process_small
-- Asynchronous: submit_lambda_optimization, submit_codon_optimization, submit_batch_processing
+- Asynchronous: submit_lambda_optimization, submit_codon_optimization, submit_batch_processing, submit_comprehensive_analysis
 - Job Management: get_job_status, get_job_result, get_job_log, cancel_job, list_jobs
+- Utilities: validate_protein_sequence, get_supported_organisms, get_example_data
 
 Author: LinearDesign MCP Team
 Version: 1.0.0

@@ -38,3 +38,11 @@ def test_docstring_args_match_signatures():
 
 def test_there_are_sixteen_tools_documented():
     assert len(list(_tool_nodes())) == 16
+
+
+def test_module_docstring_lists_every_tool():
+    """BUG-DL: the module header's "Available Tools" list carried only 12 of
+    the 16 registered tools."""
+    module_doc = ast.get_docstring(ast.parse((ROOT / "src" / "server.py").read_text())) or ""
+    missing = [node.name for node in _tool_nodes() if node.name not in module_doc]
+    assert not missing, f"module docstring omits tools: {missing}"
