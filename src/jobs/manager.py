@@ -42,6 +42,7 @@ class JobMetadata:
     completed_at: Optional[str] = None
     error: Optional[str] = None
     progress: float = 0.0
+    warning: Optional[str] = None
 
 
 class JobManager:
@@ -227,8 +228,12 @@ class JobManager:
 
                 # The job wrote into its own directory; copy the artifacts to
                 # the caller's output_dir (if they gave one) so they still find
-                # the files where they asked (BUG-DF).
-                self._mirror_artifacts(job_id, metadata)
+                # the files where they asked. Best effort: a mirror failure is
+                # a warning, never a job failure (BUG-DG).
+                metadata.warning = self._mirror_artifacts(job_id, metadata)
+                if metadata.warning:
+                    with open(log_file, "a") as log:
+                        log.write(f"WARNING: {metadata.warning}\n")
             else:
                 metadata.status = JobStatus.FAILED
                 metadata.error = f"Process exited with code {return_code}"
@@ -333,17 +338,26 @@ class JobManager:
                     return artifacts
         return []
 
-    def _mirror_artifacts(self, job_id: str, metadata: JobMetadata):
-        """Copy the job's own artifacts into the caller-supplied output_dir."""
+    def _mirror_artifacts(self, job_id: str, metadata: JobMetadata) -> Optional[str]:
+        """Copy the job's own artifacts into the caller-supplied output_dir.
+
+        Best effort: the job's artifacts already live in its own directory, so
+        a mirror failure (unwritable target, ...) must not fail the job -- it
+        is returned as a warning instead (BUG-DG).
+        """
         target = (metadata.args or {}).get("_mirror_output_dir")
         if not target:
-            return
-        out_dir = Path(str(target))
-        out_dir.mkdir(parents=True, exist_ok=True)
-        job_dir = self.jobs_dir / job_id
-        for artifact in self._artifact_files(job_id):
-            if artifact.parent == job_dir:
-                shutil.copy2(artifact, out_dir / artifact.name)
+            return None
+        try:
+            out_dir = Path(str(target))
+            out_dir.mkdir(parents=True, exist_ok=True)
+            job_dir = self.jobs_dir / job_id
+            for artifact in self._artifact_files(job_id):
+                if artifact.parent == job_dir:
+                    shutil.copy2(artifact, out_dir / artifact.name)
+        except OSError as exc:
+            return f"could not mirror artifacts to {target}: {exc}"
+        return None
 
     def _load_job_results(self, job_id: str, job_dir: Path):
         """Discover this job's artifact files.
@@ -374,6 +388,10 @@ class JobManager:
         # Add error information if failed
         if metadata.status == JobStatus.FAILED:
             result["error"] = metadata.error
+
+        # Non-fatal note (e.g. the caller's output_dir could not be mirrored)
+        if metadata.warning:
+            result["warning"] = metadata.warning
 
         # Add runtime information if available
         if metadata.started_at and metadata.status == JobStatus.RUNNING:
@@ -411,13 +429,16 @@ class JobManager:
                 results[f"{path.name}_error"] = f"Failed to read {path}: {e}"
 
         if results:
-            return {
+            payload = {
                 "status": "success",
                 "job_id": job_id,
                 "job_name": metadata.job_name,
                 "completed_at": metadata.completed_at,
                 "results": results
             }
+            if metadata.warning:
+                payload["warning"] = metadata.warning
+            return payload
         else:
             return {
                 "status": "error",
@@ -603,7 +624,8 @@ class JobManager:
             "started_at": metadata.started_at,
             "completed_at": metadata.completed_at,
             "error": metadata.error,
-            "progress": metadata.progress
+            "progress": metadata.progress,
+            "warning": metadata.warning
         }
 
         # Write to a per-thread temp file then replace atomically, so a
@@ -642,7 +664,8 @@ class JobManager:
                 started_at=meta_dict.get("started_at"),
                 completed_at=meta_dict.get("completed_at"),
                 error=meta_dict.get("error"),
-                progress=meta_dict.get("progress", 0.0)
+                progress=meta_dict.get("progress", 0.0),
+                warning=meta_dict.get("warning")
             )
 
         except Exception:

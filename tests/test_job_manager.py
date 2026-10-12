@@ -311,3 +311,24 @@ def test_sequential_reuse_of_one_output_dir_keeps_each_result_correct(tmp_path):
     assert "BBB" in rb["results"]["result.json"]["argv"], rb
     # the caller's directory reflects the most recent job (mirror)
     assert "BBB" in (shared / "result.json").read_text()
+
+
+def test_mirror_failure_does_not_fail_the_job(tmp_path):
+    """BUG-DG: the mirror is a courtesy copy -- if the caller's output_dir
+    cannot be written, the job must stay completed (its own artifact exists),
+    with a warning instead of a bogus "Execution error"."""
+    manager = JobManager(jobs_dir=tmp_path / "jobs")
+    blocker = tmp_path / "file"; blocker.write_text("x")          # a FILE ...
+    bad_dir = blocker / "cannot"                                  # ... so this cannot be a dir
+    job_id = manager.submit_job(
+        str(FIXTURES / "ok_job.py"), {"output_dir": str(bad_dir)}, "mirror-fail"
+    )["job_id"]
+
+    info = wait_for(manager, job_id)
+    assert info["status"] == "completed", info
+    assert info.get("warning") and "mirror" in info["warning"], info
+
+    result = manager.get_job_result(job_id)
+    assert result["status"] == "success", result
+    assert result["results"]["result.json"]["success"] is True
+    assert (tmp_path / "jobs" / job_id / "result.json").is_file()
