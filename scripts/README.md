@@ -4,7 +4,8 @@ Clean, self-contained scripts extracted from use cases for MCP tool wrapping.
 
 ## Design Principles
 
-1. **Minimal Dependencies**: Only essential packages imported (standard library only)
+1. **Minimal Dependencies**: Only essential packages imported (the standard
+   library plus this repository's own `lib/`; no third-party packages)
 2. **Self-Contained**: Functions inlined where possible, shared utilities in `lib/`
 3. **Configurable**: a documented subset of parameters comes from config
    files (see [Configuration](#configuration)); the rest are CLI defaults
@@ -175,11 +176,13 @@ Notes:
 
 ## Dependencies
 
-All scripts use only standard library imports:
+All scripts use only the standard library plus this repository's own `lib/`
+package (see "Shared Library" below):
 - `argparse` - Command line parsing
 - `subprocess` - LinearDesign binary execution
 - `sys`, `os` - System utilities
 - `csv`, `json` - Data formats
+- `glob` - Directory scanning (batch processing)
 - `pathlib` - Path handling
 - `time`, `datetime` - Timing
 - `typing` - Type hints
