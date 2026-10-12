@@ -448,10 +448,13 @@ class JobManager:
 
     def get_job_log(self, job_id: str, tail: int = 50) -> Dict[str, Any]:
         """Get log output from a job."""
-        job_dir = self.jobs_dir / job_id
-        log_file = job_dir / "job.log"
+        try:
+            log_file = self.jobs_dir / str(job_id) / "job.log"
+            exists = log_file.exists()
+        except (OSError, ValueError):
+            exists = False
 
-        if not log_file.exists():
+        if not exists:
             return {
                 "status": "error",
                 "error": f"Log file not found for job {job_id}"
@@ -645,9 +648,18 @@ class JobManager:
                     pass
 
     def _load_metadata(self, job_id: str) -> Optional[JobMetadata]:
-        """Load job metadata from disk."""
-        meta_file = self.jobs_dir / job_id / "metadata.json"
-        if not meta_file.exists():
+        """Load job metadata from disk.
+
+        The path is built defensively: a caller may hand a non-string job_id
+        (None, an int, ...), which used to raise TypeError before the try below
+        instead of returning the documented error payload (BUG-DH).
+        """
+        try:
+            meta_file = self.jobs_dir / str(job_id) / "metadata.json"
+            exists = meta_file.exists()
+        except (OSError, ValueError):
+            return None
+        if not exists:
             return None
 
         try:

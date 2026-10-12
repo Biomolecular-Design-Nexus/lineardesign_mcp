@@ -332,3 +332,15 @@ def test_mirror_failure_does_not_fail_the_job(tmp_path):
     assert result["status"] == "success", result
     assert result["results"]["result.json"]["success"] is True
     assert (tmp_path / "jobs" / job_id / "result.json").is_file()
+
+
+@pytest.mark.parametrize("bad_id", [None, 123, ["x"]])
+def test_job_id_tools_return_errors_instead_of_raising(tmp_path, bad_id):
+    """BUG-DH: _load_metadata built the path outside its try, so a non-string
+    job_id raised TypeError instead of the documented error dict."""
+    manager = JobManager(jobs_dir=tmp_path / "jobs")
+    for fn in (manager.get_job_status, manager.get_job_result, manager.cancel_job):
+        result = fn(bad_id)
+        assert result["status"] == "error", (fn.__name__, result)
+    log = manager.get_job_log(bad_id)
+    assert log["status"] == "error", log
