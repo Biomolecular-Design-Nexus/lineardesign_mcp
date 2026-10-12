@@ -57,20 +57,23 @@ def read_fasta_with_ids(filename: Union[str, Path]) -> List[Tuple[str, str]]:
     """
     sequences = []
     current_seq = ""
-    current_id = ""
+    current_id = None  # None until a header is seen (plain text has none)
 
     with open(filename, 'r') as f:
         for line in f:
             line = line.strip()
             if line.startswith('>'):
-                if current_seq and current_id:
+                if current_seq and current_id is not None:
                     sequences.append((current_id, current_seq))
-                current_id = line[1:].split()[0]  # Get first word after >
+                # A bare ">" header is accepted -- the upstream binary echoes it
+                # -- so keep an empty id instead of raising IndexError (BUG-DB).
+                header = line[1:].strip()
+                current_id = header.split()[0] if header else ""
                 current_seq = ""
             else:
                 current_seq += line
 
-    if current_seq and current_id:
+    if current_seq and current_id is not None:
         sequences.append((current_id, current_seq))
 
     return sequences
