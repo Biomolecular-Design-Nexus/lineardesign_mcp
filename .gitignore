@@ -1,6 +1,6 @@
 example/
 /data/
-results/
+/results/
 __pycache__/
 *.swp
 *.out
@@ -14,7 +14,7 @@ claude_outputs/
 env/
 templates/
 .gemini/
-repo/
+/repo/
 /jobs/
 output/
 test_output/
