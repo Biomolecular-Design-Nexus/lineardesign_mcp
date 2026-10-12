@@ -1,8 +1,12 @@
 """Shared I/O functions for MCP scripts.
 
-NOTE: `read_fasta_with_ids` and `ensure_output_dir` have no callers
-anywhere in this repository (checked with `git grep -n <name> -- src scripts
-examples tests`); the scripts use the other helpers here and create output
+NOTE: this module is uncalled. Nothing imports ``lib.io`` except this
+package's own ``scripts/lib/__init__.py`` re-export, so all six helpers --
+``load_json``, ``save_json``, ``read_fasta_file``, ``read_fasta_with_ids``,
+``write_fasta_file`` and ``ensure_output_dir`` -- have no callers anywhere in
+this repository (checked with ``git grep`` for importers of this module -- the
+only match is the package re-export in ``scripts/lib/__init__.py``). The
+scripts keep FASTA parsing inlined (``_read_fasta_file``) and create output
 directories inline. Kept rather than deleted, per the LD-007 precedent.
 
 These are extracted and simplified from repo code to minimize dependencies.

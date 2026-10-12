@@ -1,13 +1,16 @@
-"""scripts/lib dead helpers must be documented, not silently misleading (BUG-BN).
+"""scripts/lib dead helpers must be documented, not silently misleading.
 
-read_fasta_with_ids / ensure_output_dir / merge_configs / safe_float /
-safe_int have no callers anywhere in the repository.
+BUG-BN flagged read_fasta_with_ids / ensure_output_dir / merge_configs /
+safe_float / safe_int.  BUG-CZ: scripts/lib/io.py is actually uncalled in its
+ENTIREty (nothing imports lib.io except the package re-export), so the note
+must say so instead of claiming "the scripts use the other helpers here".
 """
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 EXPECTED = {
-    "scripts/lib/io.py": ["read_fasta_with_ids", "ensure_output_dir"],
+    "scripts/lib/io.py": ["load_json", "save_json", "read_fasta_file",
+                      "read_fasta_with_ids", "write_fasta_file", "ensure_output_dir"],
     "scripts/lib/utils.py": ["merge_configs", "safe_float", "safe_int"],
 }
 
