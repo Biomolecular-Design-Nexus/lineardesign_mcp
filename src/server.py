@@ -60,23 +60,24 @@ def _normalize_sequence_input(value):
 
 
 def _count_batch_sequences(value) -> int:
-    """Best-effort count of the sequences a sync batch would process.
+    """Count the sequences a sync batch would actually process.
 
-    Mirrors scripts/batch_processing._parse_batch_input for lists, FASTA/text
-    files and directories, so the sync tool can enforce its documented limit
-    before doing any work.
+    Mirrors scripts/batch_processing._parse_batch_input exactly so the sync
+    limit is enforced on the same set the script will read: a list, a FASTA
+    file, or a directory of *.fasta/*.fa files. Non-FASTA files (and
+    non-FASTA files inside a directory) contribute nothing -- the script's
+    parser ignores them and would report "No sequences found" (BUG-CW).
     """
     if isinstance(value, (list, tuple)):
         return len(value)
     path = Path(str(value))
-    if path.is_file():
-        text = path.read_text()
-        records = [line for line in text.splitlines() if line.startswith(">")]
-        if records:
-            return len(records)
-        return sum(1 for line in text.splitlines() if line.strip())
     if path.is_dir():
-        return sum(_count_batch_sequences(child) for child in sorted(path.glob("*")) if child.is_file())
+        fasta_files = sorted(path.glob("*.fasta")) + sorted(path.glob("*.fa"))
+        return sum(_count_batch_sequences(fasta) for fasta in fasta_files)
+    if path.is_file():
+        return sum(
+            1 for line in path.read_text().splitlines() if line.strip().startswith(">")
+        )
     return 0
 
 
