@@ -448,7 +448,7 @@ def submit_lambda_optimization(
     # script unpacks exactly three values, so an arbitrary list is not
     # supported. Reject it clearly instead of submitting a job that dies with
     # "unrecognized arguments" (BUG-CV).
-    if lambda_range is None or len(lambda_range) != 3:
+    if not isinstance(lambda_range, (list, tuple)) or len(lambda_range) != 3:
         return {
             "status": "error",
             "error": "lambda_range must be [start, stop, step] (exactly 3 values)",
@@ -501,6 +501,14 @@ def submit_codon_optimization(
         → Compares optimization across both bundled organisms
     """
     script_path = str(SCRIPTS_DIR / "codon_usage_optimization.py")
+
+    # A bare string would be joined character by character ("human" ->
+    # "h,u,m,a,n"), so require the documented list of names (BUG-DI).
+    if not isinstance(organisms, (list, tuple)) or not organisms:
+        return {
+            "status": "error",
+            "error": "organisms must be a non-empty list of organism names",
+        }
 
     args = {
         "input" if not protein else "protein": protein or input_data,
@@ -588,6 +596,15 @@ def submit_comprehensive_analysis(
         Dictionary with job_id for tracking the comprehensive analysis
     """
     script_path = str(SCRIPTS_DIR / "batch_processing.py")
+
+    # Same [start, stop, step] contract as submit_lambda_optimization: the CLI
+    # is argparse nargs=3, so a longer list would die with "unrecognized
+    # arguments" (BUG-DI).
+    if not isinstance(lambda_range, (list, tuple)) or len(lambda_range) != 3:
+        return {
+            "status": "error",
+            "error": "lambda_range must be [start, stop, step] (exactly 3 values)",
+        }
 
     # Build comprehensive args (batch pipeline: lambda sweep + all formats).
     lambda_str = ",".join(map(str, lambda_range))
