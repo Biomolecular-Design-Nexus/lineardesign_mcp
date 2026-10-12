@@ -344,3 +344,14 @@ def test_job_id_tools_return_errors_instead_of_raising(tmp_path, bad_id):
         assert result["status"] == "error", (fn.__name__, result)
     log = manager.get_job_log(bad_id)
     assert log["status"] == "error", log
+
+
+@pytest.mark.parametrize("bad_tail", ["5", None, 3.5, [2]])
+def test_get_job_log_tolerates_a_bad_tail(tmp_path, bad_tail):
+    """The tail comparison sits inside the read guard, so a non-int tail must
+    return the documented error payload rather than raising (BUG-DH sibling)."""
+    manager = JobManager(jobs_dir=tmp_path)
+    job_id = manager.submit_job(str(FIXTURES / "ok_job.py"), {}, "ok")["job_id"]
+    wait_for(manager, job_id)
+    result = manager.get_job_log(job_id, tail=bad_tail)
+    assert result["status"] == "error", result
