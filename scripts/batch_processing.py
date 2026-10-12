@@ -170,50 +170,48 @@ def _run_lineardesign_batch(sequences: List[Tuple[str, str]], config: Dict[str, 
     Run LinearDesign for a batch of sequences with detailed metrics.
     Inlined and enhanced from original run_lineardesign_batch function.
     """
-    # Change to LinearDesign directory
+    # Resolve the LinearDesign directory (the binary must run from there)
     original_dir = os.getcwd()
     lineardesign_dir = os.path.join(original_dir, config['repo_path'])
 
     if not os.path.exists(lineardesign_dir):
         raise FileNotFoundError(f"LinearDesign directory not found: {lineardesign_dir}")
 
-    os.chdir(lineardesign_dir)
+    # Do NOT os.chdir() into it: the working directory is process-global
+    # and races when tools run in parallel -- the binary only needs its
+    # own cwd, so pass cwd= to the subprocess instead (BUG-DE).
+    # Create temporary input in FASTA format
+    input_text = ""
+    for seq_id, seq in sequences:
+        input_text += f">{seq_id}\n{seq}\n"
 
-    try:
-        # Create temporary input in FASTA format
-        input_text = ""
-        for seq_id, seq in sequences:
-            input_text += f">{seq_id}\n{seq}\n"
+    # Construct command
+    cmd = [config['binary_command'], config['script_name'], "--lambda", str(config['lambda_value'])]
+    if config['verbose']:
+        cmd.append("--verbose")
 
-        # Construct command
-        cmd = [config['binary_command'], config['script_name'], "--lambda", str(config['lambda_value'])]
-        if config['verbose']:
-            cmd.append("--verbose")
+    # Run LinearDesign and measure time
+    batch_start_time = time.time()
+    process = subprocess.Popen(
+        cmd,
+        cwd=lineardesign_dir,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True
+    )
 
-        # Run LinearDesign and measure time
-        batch_start_time = time.time()
-        process = subprocess.Popen(
-            cmd,
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True
-        )
+    stdout, stderr = process.communicate(input=input_text)
+    batch_runtime = time.time() - batch_start_time
 
-        stdout, stderr = process.communicate(input=input_text)
-        batch_runtime = time.time() - batch_start_time
+    if process.returncode != 0:
+        raise RuntimeError(f"LinearDesign failed: {stderr}")
 
-        if process.returncode != 0:
-            raise RuntimeError(f"LinearDesign failed: {stderr}")
+    # Parse output with enhanced metrics
+    results = _ensure_mrna_present(_parse_batch_output(stdout, sequences, config['lambda_value'], batch_runtime, config))
 
-        # Parse output with enhanced metrics
-        results = _ensure_mrna_present(_parse_batch_output(stdout, sequences, config['lambda_value'], batch_runtime, config))
+    return results
 
-        return results
-
-    finally:
-        # Return to original directory
-        os.chdir(original_dir)
 
 def _parse_batch_output(output: str, input_sequences: List[Tuple[str, str]], lambda_val: float, batch_runtime: float, config: Dict[str, Any]) -> List[Dict[str, Any]]:
     """

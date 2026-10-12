@@ -177,46 +177,44 @@ def _run_lineardesign_lambda(sequences: List[str], lambda_val: float, config: Di
     Run LinearDesign with specific lambda value for multiple sequences.
     Inlined and simplified from original run_lineardesign_lambda function.
     """
-    # Change to LinearDesign directory
+    # Resolve the LinearDesign directory (the binary must run from there)
     original_dir = os.getcwd()
     lineardesign_dir = os.path.join(original_dir, config['repo_path'])
 
     if not os.path.exists(lineardesign_dir):
         raise FileNotFoundError(f"LinearDesign directory not found: {lineardesign_dir}")
 
-    os.chdir(lineardesign_dir)
+    # Do NOT os.chdir() into it: the working directory is process-global
+    # and races when tools run in parallel -- the binary only needs its
+    # own cwd, so pass cwd= to the subprocess instead (BUG-DE).
+    # Create temporary input in FASTA format
+    input_text = ""
+    for i, seq in enumerate(sequences):
+        input_text += f">seq{i+1}\n{seq}\n"
 
-    try:
-        # Create temporary input in FASTA format
-        input_text = ""
-        for i, seq in enumerate(sequences):
-            input_text += f">seq{i+1}\n{seq}\n"
+    # Construct command
+    cmd = [config['binary_command'], config['script_name'], "--lambda", str(lambda_val)]
 
-        # Construct command
-        cmd = [config['binary_command'], config['script_name'], "--lambda", str(lambda_val)]
+    # Run LinearDesign
+    process = subprocess.Popen(
+        cmd,
+        cwd=lineardesign_dir,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True
+    )
 
-        # Run LinearDesign
-        process = subprocess.Popen(
-            cmd,
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True
-        )
+    stdout, stderr = process.communicate(input=input_text)
 
-        stdout, stderr = process.communicate(input=input_text)
+    if process.returncode != 0:
+        raise RuntimeError(f"LinearDesign failed: {stderr}")
 
-        if process.returncode != 0:
-            raise RuntimeError(f"LinearDesign failed: {stderr}")
+    # Parse output
+    results = _ensure_mrna_present(_parse_multiple_output(stdout, sequences, lambda_val))
 
-        # Parse output
-        results = _ensure_mrna_present(_parse_multiple_output(stdout, sequences, lambda_val))
+    return results
 
-        return results
-
-    finally:
-        # Return to original directory
-        os.chdir(original_dir)
 
 def _parse_multiple_output(output: str, input_sequences: List[str], lambda_val: float) -> List[Dict[str, Any]]:
     """

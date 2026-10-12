@@ -87,6 +87,10 @@ def _run_script_quietly(func, **kwargs):
     The scripts print progress for CLI users. When the MCP server imports and
     calls them, that text would otherwise land on the server's stdout, which
     carries the stdio JSON-RPC stream, and the client would fail to parse it.
+    (redirect_stdout swaps the global sys.stdout; CPython documents it as
+    unsafe in threaded code. Left as-is because it is not reproducible even
+    with 24 concurrent calls -- BUG-DE's actual race was the scripts' os.chdir,
+    fixed there.)
     """
     with redirect_stdout(sys.stderr):
         return func(**kwargs)

@@ -128,44 +128,42 @@ def _run_lineardesign_subprocess(protein_sequence: str, config: Dict[str, Any]) 
     Run LinearDesign subprocess for single protein sequence.
     Inlined and simplified from original run_lineardesign function.
     """
-    # Change to LinearDesign directory
+    # Resolve the LinearDesign directory (the binary must run from there)
     original_dir = os.getcwd()
     lineardesign_dir = os.path.join(original_dir, config['repo_path'])
 
     if not os.path.exists(lineardesign_dir):
         raise FileNotFoundError(f"LinearDesign directory not found: {lineardesign_dir}")
 
-    os.chdir(lineardesign_dir)
+    # Do NOT os.chdir() into it: the working directory is process-global
+    # and races when tools run in parallel -- the binary only needs its
+    # own cwd, so pass cwd= to the subprocess instead (BUG-DE).
+    # Construct command
+    cmd = [config['binary_command'], config['script_name']]
+    if config['verbose']:
+        cmd.append("--verbose")
 
-    try:
-        # Construct command
-        cmd = [config['binary_command'], config['script_name']]
-        if config['verbose']:
-            cmd.append("--verbose")
+    # Run LinearDesign
+    process = subprocess.Popen(
+        cmd,
+        cwd=lineardesign_dir,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True
+    )
 
-        # Run LinearDesign
-        process = subprocess.Popen(
-            cmd,
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True
-        )
+    stdout, stderr = process.communicate(input=protein_sequence)
 
-        stdout, stderr = process.communicate(input=protein_sequence)
+    if process.returncode != 0:
+        raise RuntimeError(f"LinearDesign failed: {stderr}")
 
-        if process.returncode != 0:
-            raise RuntimeError(f"LinearDesign failed: {stderr}")
+    # Parse output (inlined from parse_lineardesign_output)
+    results = _ensure_mrna_present(_parse_lineardesign_output(stdout, config['verbose']))
+    results['input_protein'] = protein_sequence
 
-        # Parse output (inlined from parse_lineardesign_output)
-        results = _ensure_mrna_present(_parse_lineardesign_output(stdout, config['verbose']))
-        results['input_protein'] = protein_sequence
+    return results
 
-        return results
-
-    finally:
-        # Return to original directory
-        os.chdir(original_dir)
 
 def _parse_lineardesign_output(output: str, verbose: bool = False) -> Dict[str, Any]:
     """
