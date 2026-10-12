@@ -8,6 +8,7 @@ and multi-parameter optimization tasks that may take longer to complete.
 
 import uuid
 import json
+import shutil
 import subprocess
 import threading
 from pathlib import Path
@@ -102,6 +103,13 @@ class JobManager:
                                   f"{owner}; use a unique directory per job"),
                     }
                 self._output_claims[job_id] = resolved
+            # The scripts write fixed file names, so run them in the job's own
+            # directory and mirror the results into the caller's directory
+            # afterwards. A later job reusing that directory then cannot make
+            # this job's get_job_result() report the wrong data (BUG-DF).
+            args = dict(args)
+            args["_mirror_output_dir"] = str(supplied)
+            del args["output_dir"]
 
         job_dir = self.jobs_dir / job_id
         job_dir.mkdir(parents=True, exist_ok=True)
@@ -217,8 +225,10 @@ class JobManager:
                 metadata.status = JobStatus.COMPLETED
                 metadata.progress = 100.0
 
-                # Try to load results
-                self._load_job_results(job_id, job_dir)
+                # The job wrote into its own directory; copy the artifacts to
+                # the caller's output_dir (if they gave one) so they still find
+                # the files where they asked (BUG-DF).
+                self._mirror_artifacts(job_id, metadata)
             else:
                 metadata.status = JobStatus.FAILED
                 metadata.error = f"Process exited with code {return_code}"
@@ -300,7 +310,7 @@ class JobManager:
         """Directories a job's artifacts may live in (job dir + output_dir)."""
         dirs = [self.jobs_dir / job_id]
         metadata = self._load_metadata(job_id)
-        supplied = (metadata.args or {}).get("output_dir") if metadata else None
+        supplied = (metadata.args or {}).get("_mirror_output_dir") if metadata else None
         if supplied:
             candidate = Path(supplied)
             if candidate.resolve() not in {d.resolve() for d in dirs}:
@@ -308,13 +318,32 @@ class JobManager:
         return dirs
 
     def _artifact_files(self, job_id: str):
-        """Every file a finished job produced, excluding metadata and the log."""
-        artifacts = []
-        for directory in self._result_dirs(job_id):
+        """Every file a finished job produced, excluding metadata and the log.
+
+        The job's own directory is authoritative; the caller-supplied
+        ``output_dir`` is only a fallback for jobs submitted before the mirror
+        existed (BUG-DF).
+        """
+        dirs = self._result_dirs(job_id)
+        for directory in dirs:
             if directory.is_dir():
-                artifacts.extend(p for p in sorted(directory.iterdir())
-                                 if p.is_file() and p.name not in ("metadata.json", "job.log"))
-        return artifacts
+                artifacts = [p for p in sorted(directory.iterdir())
+                             if p.is_file() and p.name not in ("metadata.json", "job.log")]
+                if artifacts:
+                    return artifacts
+        return []
+
+    def _mirror_artifacts(self, job_id: str, metadata: JobMetadata):
+        """Copy the job's own artifacts into the caller-supplied output_dir."""
+        target = (metadata.args or {}).get("_mirror_output_dir")
+        if not target:
+            return
+        out_dir = Path(str(target))
+        out_dir.mkdir(parents=True, exist_ok=True)
+        job_dir = self.jobs_dir / job_id
+        for artifact in self._artifact_files(job_id):
+            if artifact.parent == job_dir:
+                shutil.copy2(artifact, out_dir / artifact.name)
 
     def _load_job_results(self, job_id: str, job_dir: Path):
         """Discover this job's artifact files.

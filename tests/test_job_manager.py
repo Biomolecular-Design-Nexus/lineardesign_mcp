@@ -218,13 +218,17 @@ def test_load_job_results_discovers_script_artifacts(tmp_path):
     names = sorted(Path(a).name for a in artifacts)
     assert "result.json" in names, names
 
-    # and the caller-supplied output_dir variant is discovered too
+    # A caller-supplied output_dir is mirrored there (BUG-K), while the job's
+    # own directory stays authoritative so a later reuse of that directory
+    # cannot corrupt this job's result (BUG-DF).
     out_dir = tmp_path / "caller"
     job_id2 = manager.submit_job(str(FIXTURES / "ok_job.py"),
                                  {"output_dir": str(out_dir)}, "ok2")["job_id"]
     wait_for(manager, job_id2)
     artifacts2 = manager._load_job_results(job_id2, tmp_path / job_id2)
-    assert any(Path(a).parent == out_dir for a in artifacts2), artifacts2
+    assert artifacts2, artifacts2
+    assert all(Path(a).parent == tmp_path / job_id2 for a in artifacts2), artifacts2
+    assert (out_dir / "result.json").is_file()
 
 
 def test_empty_string_args_are_not_forwarded(tmp_path):
@@ -284,3 +288,26 @@ def test_output_dir_is_released_once_the_job_finishes(tmp_path):
     wait_for(manager, first["job_id"])
     again = manager.submit_job(str(FIXTURES / "ok_job.py"), {"output_dir": str(shared)}, "b")
     assert again["status"] == "submitted", again
+
+
+def test_sequential_reuse_of_one_output_dir_keeps_each_result_correct(tmp_path):
+    """BUG-DF: a later job reusing the caller's output_dir used to overwrite an
+    earlier job's artifact, so get_job_result(earlier) returned the later job's
+    data. Each job keeps its own authoritative copy (mirrored to the caller)."""
+    manager = JobManager(jobs_dir=tmp_path / "jobs")
+    shared = tmp_path / "shared"
+    first = manager.submit_job(
+        str(FIXTURES / "ok_job.py"), {"input": "AAA", "output_dir": str(shared)}, "a"
+    )["job_id"]
+    wait_for(manager, first)
+    second = manager.submit_job(
+        str(FIXTURES / "ok_job.py"), {"input": "BBB", "output_dir": str(shared)}, "b"
+    )["job_id"]
+    wait_for(manager, second)
+
+    ra = manager.get_job_result(first)
+    rb = manager.get_job_result(second)
+    assert "AAA" in ra["results"]["result.json"]["argv"], ra
+    assert "BBB" in rb["results"]["result.json"]["argv"], rb
+    # the caller's directory reflects the most recent job (mirror)
+    assert "BBB" in (shared / "result.json").read_text()
