@@ -61,6 +61,10 @@ class JobManager:
         self._slots = threading.Semaphore(max(1, int(max_concurrent_jobs)))
         self._running_jobs: Dict[str, subprocess.Popen] = {}
         self._job_threads: Dict[str, threading.Thread] = {}
+        # job_id -> resolved caller-supplied output_dir, held while the job is
+        # alive: two live jobs writing the same fixed filenames would clobber
+        # each other's artifacts (BUG-DF).
+        self._output_claims: Dict[str, str] = {}
         self._lock = threading.Lock()
 
     def submit_job(
@@ -81,6 +85,24 @@ class JobManager:
         """
         # Generate unique job ID
         job_id = str(uuid.uuid4())[:8]
+
+        # Reserve a caller-supplied output_dir for this job's lifetime. The
+        # scripts write fixed file names into it, so two live jobs sharing one
+        # would overwrite each other and get_job_result() would hand back the
+        # wrong job's data (BUG-DF).
+        supplied = args.get("output_dir")
+        if supplied is not None and str(supplied).strip():
+            resolved = str(Path(str(supplied)).resolve())
+            with self._lock:
+                owner = next((jid for jid, d in self._output_claims.items() if d == resolved), None)
+                if owner is not None:
+                    return {
+                        "status": "error",
+                        "error": (f"output_dir {supplied!r} is already in use by job "
+                                  f"{owner}; use a unique directory per job"),
+                    }
+                self._output_claims[job_id] = resolved
+
         job_dir = self.jobs_dir / job_id
         job_dir.mkdir(parents=True, exist_ok=True)
 
@@ -121,10 +143,11 @@ class JobManager:
                     metadata.completed_at = datetime.now().isoformat()
                     self._save_metadata(job_id, metadata)
             finally:
-                # Clean up thread tracking
+                # Clean up thread tracking and release the output_dir claim
                 with self._lock:
                     self._running_jobs.pop(job_id, None)
                     self._job_threads.pop(job_id, None)
+                    self._output_claims.pop(job_id, None)
 
         # Create and start thread
         thread = threading.Thread(target=run_job, daemon=True)

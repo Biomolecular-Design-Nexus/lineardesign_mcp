@@ -429,7 +429,7 @@ def submit_lambda_optimization(
         input_data: FASTA file path or comma-separated sequences
         lambda_range: Sweep parameters [start, stop, step]
         sequences: Direct comma-separated protein sequences (alternative to input_data)
-        output_dir: Directory to save outputs
+        output_dir: Directory to save outputs (a unique directory per job; a directory already claimed by a live job is refused)
         job_name: Optional name for the job (for easier tracking)
 
     Returns:
@@ -490,7 +490,7 @@ def submit_codon_optimization(
         input_data: FASTA file path, protein sequence, or sequence list
         organisms: Organisms with a bundled codon table (["human", "yeast"])
         protein: Direct protein sequence string (alternative to input_data)
-        output_dir: Directory to save outputs
+        output_dir: Directory to save outputs (a unique directory per job; a directory already claimed by a live job is refused)
         job_name: Optional name for the job
 
     Returns:
@@ -536,7 +536,7 @@ def submit_batch_processing(
         input_data: FASTA file path or directory containing sequence files
         lambda_value: Lambda parameter for optimization
         output_format: Output format ("json", "csv", "text", or "all")
-        output_dir: Directory to save outputs
+        output_dir: Directory to save outputs (a unique directory per job; a directory already claimed by a live job is refused)
         job_name: Optional name for the job
 
     Returns:
@@ -581,7 +581,7 @@ def submit_comprehensive_analysis(
     Args:
         input_data: FASTA file path containing sequences to analyze
         lambda_range: Lambda values to sweep [start, stop, step]
-        output_dir: Directory to save all outputs
+        output_dir: Directory to save all outputs (a unique directory per job; a directory already claimed by a live job is refused)
         job_name: Optional name for the comprehensive job
 
     Returns:

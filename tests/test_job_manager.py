@@ -261,3 +261,26 @@ def test_job_cwd_is_absolute_even_with_a_relative_script_path(tmp_path):
     reported = Path(result["results"]["result.json"]["cwd"])
     assert reported.is_absolute(), reported
     assert reported == Path(script).resolve().parent.parent, reported
+
+
+def test_a_second_active_job_cannot_share_an_output_dir(tmp_path):
+    """BUG-DF: two live jobs writing batch_results.json into one dir clobbered
+    each other -- get_job_result(A) then returned B's records. Refuse the
+    second claim so the corruption cannot happen silently."""
+    manager = JobManager(jobs_dir=tmp_path / "jobs")
+    shared = tmp_path / "shared"
+    first = manager.submit_job(str(FIXTURES / "slow_job.py"), {"output_dir": str(shared)}, "a")
+    assert first["status"] == "submitted"
+    second = manager.submit_job(str(FIXTURES / "slow_job.py"), {"output_dir": str(shared)}, "b")
+    assert second["status"] == "error", second
+    assert "unique" in second["error"], second
+    manager.cancel_job(first["job_id"])
+
+
+def test_output_dir_is_released_once_the_job_finishes(tmp_path):
+    manager = JobManager(jobs_dir=tmp_path / "jobs")
+    shared = tmp_path / "shared"
+    first = manager.submit_job(str(FIXTURES / "ok_job.py"), {"output_dir": str(shared)}, "a")
+    wait_for(manager, first["job_id"])
+    again = manager.submit_job(str(FIXTURES / "ok_job.py"), {"output_dir": str(shared)}, "b")
+    assert again["status"] == "submitted", again

@@ -271,7 +271,7 @@ Use batch_process_small with input_data "examples/data/small_proteins.fasta" and
 | input_data | str | Yes | - | FASTA file or sequences |
 | lambda_range | List[float] | Yes | - | Lambda sweep [start, stop, step] |
 | sequences | str | No | None | Direct sequences |
-| output_dir | str | No | None | Output directory |
+| output_dir | str | No | None | Output directory (unique per job) |
 | job_name | str | No | auto | Job name for tracking |
 
 **Returns:**
@@ -301,7 +301,7 @@ Use submit_lambda_optimization with input_data "sequences.fasta" and lambda_rang
 | input_data | str | Yes | - | FASTA file or sequences |
 | organisms | List[str] | Yes | - | List of organism names |
 | protein | str | No | None | Direct protein sequence |
-| output_dir | str | No | None | Output directory |
+| output_dir | str | No | None | Output directory (unique per job) |
 | job_name | str | No | auto | Job name |
 
 **Returns:**
@@ -333,7 +333,7 @@ see README "Supported Organisms".)*
 | input_data | str | Yes | - | FASTA file or directory |
 | lambda_value | float | No | 0.0 | Lambda parameter |
 | output_format | str | No | "json" | Format (json/csv/text/all) |
-| output_dir | str | No | None | Output directory |
+| output_dir | str | No | None | Output directory (unique per job) |
 | job_name | str | No | auto | Job name |
 
 **Example:**
@@ -352,7 +352,7 @@ Use submit_batch_processing with input_data "large_dataset.fasta" and output_for
 |------|------|----------|---------|-------------|
 | input_data | str | Yes | - | FASTA file with sequences |
 | lambda_range | List[float] | No | [0,5,1] | Lambda values to test |
-| output_dir | str | No | None | Output directory |
+| output_dir | str | No | None | Output directory (unique per job) |
 | job_name | str | No | auto | Job name |
 
 **Workflow:**
