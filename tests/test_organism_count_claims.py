@@ -8,7 +8,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DOCS = ["README.md", "reports/step6_mcp_tools.md", "scripts/README.md", "examples/README.md"]
+DOCS = ["README.md", "reports/step6_mcp_tools.md", "scripts/README.md",
+        "examples/README.md", "src/server.py"]  # BUG-DN: src/ was not scanned
 
 
 def _available_count():

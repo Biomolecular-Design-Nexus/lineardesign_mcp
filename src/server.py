@@ -483,7 +483,7 @@ def submit_codon_optimization(
     Submit codon usage optimization for multiple organisms.
 
     Suitable for multi-organism comparisons or large sequence sets. Use this when:
-    - Comparing >3 organisms
+    - Comparing the bundled organisms (human, yeast) over many sequences
     - Processing >20 sequences
     - Doing comprehensive organism analysis
 
