@@ -462,7 +462,7 @@ Use submit_comprehensive_analysis with input_data "research_sequences.fasta"
    → Returns: Recent execution logs
 
 4. Results: Use get_job_result with job_id "abc123" (when completed)
-   → Returns: Complete analysis with all optimization strategies
+   → Returns: The lambda sweep and batch statistics, in every output format
 ```
 
 ### Batch Processing Workflow

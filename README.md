@@ -277,7 +277,7 @@ Use get_job_log with job_id "abc123" and tail 20
 
 # 4. Get results (when completed)
 Use get_job_result with job_id "abc123"
-→ Returns: Complete analysis with all optimization strategies
+→ Returns: The lambda sweep and batch statistics, in every output format
 ```
 
 ### 5. Batch Processing Workflow

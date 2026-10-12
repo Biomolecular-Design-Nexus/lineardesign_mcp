@@ -33,3 +33,10 @@ def test_comprehensive_tool_docstring_does_not_claim_organism_work():
     doc = server.submit_comprehensive_analysis.__doc__ or ""
     assert "Multi-organism codon optimization" not in doc
     assert "combining lambda tuning and codon optimization" not in doc
+
+
+def test_workflow_docs_do_not_promise_all_strategies():
+    """BUG-DP: the comprehensive workflows promised "all optimization
+    strategies", though the job only sweeps lambda + batch statistics."""
+    for doc in ("README.md", "reports/step6_mcp_tools.md"):
+        assert "all optimization strategies" not in (ROOT / doc).read_text(), doc
