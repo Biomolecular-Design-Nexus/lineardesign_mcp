@@ -1,0 +1,30 @@
+{
+  "mcp_name": "lineardesign_mcp",
+  "image": "lineardesign_mcp:latest",
+  "image_size": "1.72GB",
+  "gpu": false,
+  "docker_args": [],
+  "docker_volumes": ["/abs/path/LinearDesign:/app/repo/LinearDesign:ro (needed for the pre-built image; omit if built with --build-arg LINEARDESIGN=1)"],
+  "weights_baked": [],
+  "license_decision": "LinearDesign (github.com/LinearDesignSoftware/LinearDesign, license.txt): free for academic/non-profit/research use, but 'Redistribution of the code with or without modification is not permitted without explicit written permission'. The default build (LINEARDESIGN=0, what the GHCR workflow publishes) therefore does NOT include LinearDesign. Users either mount their own compiled checkout at /app/repo/LinearDesign, or build locally with --build-arg LINEARDESIGN=1, which clones the pinned commit f0126ca89a8b853088b4bccfd2cc8c378d3678be and compiles it with g++ against the bundled LinearDesign_linux64.so. The image always contains g++/make and a conda python 2.7 (/usr/local/bin/python2), because the scripts run the upstream Python 2 wrapper `python2 lineardesign`.",
+  "smoke_test": {
+    "initialize": "pass",
+    "tools_list": 16,
+    "sync_call": {"tool": "optimize_single_sequence", "result": "pass",
+                  "evidence": "{\"status\": \"success\", \"result\": {\"mrna_sequence\": \"AUGAACGAUACGGAGGCGAUC\", \"mrna_structure\": \"......(((.((....)))))\", \"folding_free_energy\": -1.1, \"cai\": 0.695, \"input_protein\": \"MNDTEAI\"}}"},
+    "async_job": {"tool": "submit_batch_processing", "result": "pass",
+                  "evidence": "get_job_result: total_sequences 2, avg_cai 0.763, min_mfe -17.0 (examples/data/small_proteins.fasta)"},
+    "variants_tested": [
+      "LINEARDESIGN=1 local build: sync + async pass (above)",
+      "Default build + -v <host-compiled repo/LinearDesign>:/app/repo/LinearDesign:ro: optimize_single_sequence pass (same mRNA)",
+      "Default build without the mount: tools return {'status': 'error', 'error': 'File not found: LinearDesign directory not found: /app/repo/LinearDesign'}. No fake output."
+    ]
+  },
+  "known_issues": [
+    "src/server.py:375-384 submit_lambda_optimization passes --lambda-range as one comma-joined string ('0.0,3.0'), but scripts/lambda_optimization.py:359 declares --lambda-range nargs=3 type=float. It also passes --verbose, which that script does not define. The job exits with code 2 (argparse).",
+    "src/server.py submit_codon_optimization passes --organisms and --verbose, which scripts/codon_usage_optimization.py does not define (likely the same argparse failure; not run).",
+    "examples/data/coding_wheel.txt and codon_usage_freq_table_{human,yeast}.csv are byte-identical copies of LinearDesign data files, and they end up in the published image via COPY examples/. They are data tables, not code, but strictly they also fall under LinearDesign's no-redistribution clause. Consider dropping them from examples/ if the license is interpreted strictly.",
+    "The sync tools os.chdir() into repo/LinearDesign inside the server process (restored in finally). This is not thread-safe if calls overlap."
+  ],
+  "status": "success"
+}
